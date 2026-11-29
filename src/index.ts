@@ -42,7 +42,7 @@ export default class Bandcamp {
 		let json: T & Record<string, unknown>;
 
 		try {
-			json = await response.json();
+			json = (await response.json()) as T & Record<string, unknown>;
 		} catch {
 			// ponytail: non-JSON 2xx bodies (e.g. CSV) also land here; CSV is documented as unsupported
 			return normalizeErrors(null, fallback);

@@ -39,7 +39,7 @@
     "build": "tsdown",
     "dev": "npm run build -- --watch",
     "fix": "npm run lint:code -- --write",
-    "lint:code": "biome check --config-path=biome.jsonc --no-errors-on-unmatched --vcs-enabled=true --vcs-use-ignore-file=true",
+    "lint:code": "biome check --no-errors-on-unmatched",
     "lint:deps": "knip --production",
     "lint": "concurrently --prefix '{name}' -c 'blue,green' 'npm:lint:*'",
     "prepack": "npm run build",
@@ -53,9 +53,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
+    "@biomejs/biome": "^2.6.9",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@idleberg/configs": "^0.4.6",
     "@types/node": "^26.6.11",
     "concurrently": "^10.0.7",
     "is-in-ci": "^2.0.0",

@@ -1,5 +1,6 @@
 allowBuilds:
   "@biomejs/biome": false
   esbuild: false
+  lefthook: false
 
 autoInstallPeers: true

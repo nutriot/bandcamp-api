@@ -1,22 +1,22 @@
-name: 'Run tests on Deno'
+name: "Run tests on Deno"
 
 on:
   push:
     paths:
-    - '.github/workflows/deno.yml'
-    - 'src/**'
-    - 'tests/**'
-    - 'types/**'
-    - 'package.json'
-    - 'pnpm-lock.yaml'
+      - ".github/workflows/deno.yml"
+      - "src/**"
+      - "tests/**"
+      - "types/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
   pull_request:
     paths:
-    - '.github/workflows/deno.yml'
-    - 'src/**'
-    - 'tests/**'
-    - 'types/**'
-    - 'package.json'
-    - 'pnpm-lock.yaml'
+      - ".github/workflows/deno.yml"
+      - "src/**"
+      - "tests/**"
+      - "types/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 jobs:
@@ -26,42 +26,42 @@ jobs:
       fail-fast: false
 
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 8
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
 
-    - uses: denoland/setup-deno@v2
-      with:
-        deno-version: v1.x
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v1.x
 
-    - uses: actions/cache@v4
-      name: Set up dependency cache
-      with:
-        path: |
-          ~/.deno
-          ~/.cache/deno
-        key: ${{ runner.os }}-deno-${{ hashFiles('**/pnpm-lock.yaml') }}
+      - uses: actions/cache@v4
+        name: Set up dependency cache
+        with:
+          path: |
+            ~/.deno
+            ~/.cache/deno
+          key: ${{ runner.os }}-deno-${{ hashFiles('**/pnpm-lock.yaml') }}
 
-    - uses: actions/cache@v4
-      name: Set up dependency cache
-      with:
-        path: |
-          ~/.cache/deno
-          ~/.deno/bin
-          ~/.deno/gen
-          ~/.deno/deps
-        key: ${{ runner.os }}-deno-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
+      - uses: actions/cache@v4
+        name: Set up dependency cache
+        with:
+          path: |
+            ~/.cache/deno
+            ~/.deno/bin
+            ~/.deno/gen
+            ~/.deno/deps
+          key: ${{ runner.os }}-deno-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
             ${{ runner.os }}-deno-store-
 
-    - name: Lint Source
-      run: deno lint --rules-exclude=no-explicit-any --ignore=node_modules **/*.ts
+      - name: Lint Source
+        run: deno lint --rules-exclude=no-explicit-any --ignore=node_modules **/*.ts
 
-    - name: Run Tests
-      run: deno run --allow-all npm:uvu tests
-      env:
-        BANDCAMP_BAND_ID: ${{ secrets.BANDCAMP_BAND_ID }}
-        BANDCAMP_CLIENT_ID: ${{ secrets.BANDCAMP_CLIENT_ID }}
-        BANDCAMP_CLIENT_SECRET: ${{ secrets.BANDCAMP_CLIENT_SECRET }}
-        BANDCAMP_PACKAGE_IDS: ${{ secrets.BANDCAMP_PACKAGE_IDS }}
-        BANDCAMP_SALE_ID: ${{ secrets.BANDCAMP_SALE_ID }}
+      - name: Run Tests
+        run: deno run --allow-all npm:uvu tests
+        env:
+          BANDCAMP_BAND_ID: ${{ secrets.BANDCAMP_BAND_ID }}
+          BANDCAMP_CLIENT_ID: ${{ secrets.BANDCAMP_CLIENT_ID }}
+          BANDCAMP_CLIENT_SECRET: ${{ secrets.BANDCAMP_CLIENT_SECRET }}
+          BANDCAMP_PACKAGE_IDS: ${{ secrets.BANDCAMP_PACKAGE_IDS }}
+          BANDCAMP_SALE_ID: ${{ secrets.BANDCAMP_SALE_ID }}

@@ -13,7 +13,7 @@ test('authorized JSON call sends bearer token with JSON headers', async () => {
 
 	await api.getMyBands('tok');
 
-	assert.equal(calls[0][1].headers, {
+	assert.equal(calls[0]?.[1].headers, {
 		Accept: 'application/json',
 		'Content-Type': 'application/json',
 		Authorization: 'Bearer tok',
@@ -57,12 +57,12 @@ test('refreshToken sends the refresh_token grant, form-encoded', async () => {
 
 	await api.refreshToken('r/1');
 
-	assert.is(calls[0][0], 'https://bandcamp.com/oauth_token');
-	assert.equal(calls[0][1].headers, {
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/oauth_token');
+	assert.equal(calls[0]?.[1].headers, {
 		Accept: 'application/json',
 		'Content-Type': 'application/x-www-form-urlencoded',
 	});
-	assert.is(calls[0][1].body, 'grant_type=refresh_token&client_id=1&client_secret=s&refresh_token=r%2F1');
+	assert.is(calls[0]?.[1].body, 'grant_type=refresh_token&client_id=1&client_secret=s&refresh_token=r%2F1');
 });
 
 test('Date is sent in UTC as YYYY-MM-DD HH:MM:SS, regardless of TZ', async () => {
@@ -77,7 +77,7 @@ test('Date is sent in UTC as YYYY-MM-DD HH:MM:SS, regardless of TZ', async () =>
 		else env.TZ = tz;
 	}
 
-	assert.equal(JSON.parse(String(calls[0][1].body)).start_time, '2016-01-31 23:00:00');
+	assert.equal(JSON.parse(String(calls[0]?.[1].body)).start_time, '2016-01-31 23:00:00');
 });
 
 test('every dated endpoint formats Dates, passes strings through and leaves the caller object alone', async () => {
@@ -98,9 +98,9 @@ test('every dated endpoint formats Dates, passes strings through and leaves the 
 			end_time: '2016-02-01 00:00:00',
 		});
 	}
-	assert.is(JSON.parse(String(calls[4][1].body)).items[0].ship_date, '2016-02-29 12:59:59');
+	assert.is(JSON.parse(String(calls[4]?.[1].body)).items[0].ship_date, '2016-02-29 12:59:59');
 	assert.instance(body.start_time, Date);
-	assert.instance(items[0].ship_date, Date);
+	assert.instance(items[0]?.ship_date, Date);
 });
 
 test('sales report defaults to v4 and still honors a pinned version', async () => {
@@ -110,8 +110,8 @@ test('sales report defaults to v4 and still honors a pinned version', async () =
 	await api.getSalesReport('tok', body);
 	await api.getSalesReport('tok', body, 2);
 
-	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/sales_report');
-	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/sales_report');
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/api/sales/4/sales_report');
+	assert.is(calls[1]?.[0], 'https://bandcamp.com/api/sales/2/sales_report');
 });
 
 test('generateSalesReport posts to v4 and returns the token', async () => {
@@ -124,8 +124,8 @@ test('generateSalesReport posts to v4 and returns the token', async () => {
 	});
 
 	assert.equal(actual, { token: '1633770804-c3e3910398c0009a2e43a01b286c9a60' });
-	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/generate_sales_report');
-	assert.equal(JSON.parse(String(calls[0][1].body)), {
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/api/sales/4/generate_sales_report');
+	assert.equal(JSON.parse(String(calls[0]?.[1].body)), {
 		band_id: 1633770804,
 		start_time: '2021-01-01 00:00:00',
 		format: 'csv',
@@ -138,8 +138,8 @@ test('fetchSalesReport posts the token to v4 and returns the download url', asyn
 	const actual = await api.fetchSalesReport('tok', { token: 't-1' });
 
 	assert.equal(actual, { url: 'https://bandcamp.com/report.csv' });
-	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/fetch_sales_report');
-	assert.equal(JSON.parse(String(calls[0][1].body)), { token: 't-1' });
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/api/sales/4/fetch_sales_report');
+	assert.equal(JSON.parse(String(calls[0]?.[1].body)), { token: 't-1' });
 });
 
 test('fetchSalesReport resolves a report that is not ready yet to a normalized error', async () => {
@@ -156,8 +156,8 @@ test('async sales report methods accept v2', async () => {
 	await api.generateSalesReport('tok', { band_id: 1, start_time: '2021-01-01 00:00:00' }, 2);
 	await api.fetchSalesReport('tok', { token: 't-1' }, 2);
 
-	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/2/generate_sales_report');
-	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/fetch_sales_report');
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/api/sales/2/generate_sales_report');
+	assert.is(calls[1]?.[0], 'https://bandcamp.com/api/sales/2/fetch_sales_report');
 });
 
 test('getOrders defaults to v4', async () => {
@@ -165,7 +165,7 @@ test('getOrders defaults to v4', async () => {
 
 	await api.getOrders('tok', { band_id: 1 });
 
-	assert.is(calls[0][0], 'https://bandcamp.com/api/merchorders/4/get_orders');
+	assert.is(calls[0]?.[0], 'https://bandcamp.com/api/merchorders/4/get_orders');
 });
 
 test('markDateRangeAsShipped sends only band_id and end_time when that is all it gets', async () => {
@@ -173,7 +173,7 @@ test('markDateRangeAsShipped sends only band_id and end_time when that is all it
 
 	await api.markDateRangeAsShipped('tok', { band_id: 1, end_time: '2016-01-31 00:00:00' });
 
-	assert.equal(JSON.parse(String(calls[0][1].body)), { band_id: 1, end_time: '2016-01-31 00:00:00' });
+	assert.equal(JSON.parse(String(calls[0]?.[1].body)), { band_id: 1, end_time: '2016-01-31 00:00:00' });
 });
 
 test('id_type only accepts the documented literals', async () => {

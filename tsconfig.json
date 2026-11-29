@@ -1,15 +1,7 @@
 {
+	"extends": "@idleberg/configs/tsconfig",
 	"compilerOptions": {
-		"allowImportingTsExtensions": true,
-		"allowSyntheticDefaultImports": true,
-		"declaration": true,
-		"module": "esnext",
-		"moduleResolution": "bundler",
-		"noEmit": true,
 		"outDir": "lib",
-		"skipLibCheck": true,
-		"strict": true,
-		"target": "esnext",
 		"types": ["node"]
 	}
 }

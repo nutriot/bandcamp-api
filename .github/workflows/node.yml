@@ -1,24 +1,24 @@
-name: 'Run tests on NodeJS'
+name: "Run tests on NodeJS"
 
 on:
   push:
     paths:
-    - '.github/workflows/node.yml'
-    - 'src/**'
-    - 'tests/**'
-    - 'types/**'
-    - 'mise.toml'
-    - 'package.json'
-    - 'pnpm-lock.yaml'
+      - ".github/workflows/node.yml"
+      - "src/**"
+      - "tests/**"
+      - "types/**"
+      - "mise.toml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   pull_request:
     paths:
-    - '.github/workflows/node.yml'
-    - 'src/**'
-    - 'tests/**'
-    - 'types/**'
-    - 'mise.toml'
-    - 'package.json'
-    - 'pnpm-lock.yaml'
+      - ".github/workflows/node.yml"
+      - "src/**"
+      - "tests/**"
+      - "types/**"
+      - "mise.toml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        node-version: ['lts', 'latest']
+        node-version: ["lts", "latest"]
         os: [ubuntu-latest]
 
     steps:

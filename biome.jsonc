@@ -1,32 +1,14 @@
 {
-	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-	"organizeImports": {
-		"enabled": true
-	},
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"extends": ["@idleberg/configs/biome"],
 	"files": {
-		"ignore": [
-			"lib/**",
-			"node_modules/**",
-			"package.json",
-			"pnpm-lockfile.yaml"
-		]
+		"includes": ["**", "!package.json"]
 	},
 	"linter": {
-		"enabled": true,
 		"rules": {
-			"recommended": true,
 			"suspicious": {
 				"noExplicitAny": "warn"
 			}
-		}
-	},
-	"formatter": {
-		"useEditorconfig": true
-	},
-	"javascript": {
-		"formatter": {
-			"lineWidth": 120,
-			"quoteStyle": "single"
 		}
 	}
 }

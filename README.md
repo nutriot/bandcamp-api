@@ -32,11 +32,11 @@ In order to make API calls, you need to [register](https://bandcamp.com/contact?
 Import and initialize the Bandcamp module
 
 ```ts
-import Bandcamp from "@nutriot/bandcamp-api";
+import Bandcamp from '@nutriot/bandcamp-api';
 
 const api = new Bandcamp({
-	id: "<YOUR_CLIENT_ID>",
-	secret: "<YOUR_CLIENT_SECRET>",
+	id: '<YOUR_CLIENT_ID>',
+	secret: '<YOUR_CLIENT_SECRET>',
 });
 ```
 
@@ -109,8 +109,8 @@ Returns your sales reports for a label, band, or artist
 await api.getSalesReport(access_token, {
 	band_id: 1633770804,
 	member_band_id: 1925197437,
-	start_time: "2015-12-31 23:59:59",
-	end_time: "2016-01-31 00:00:00",
+	start_time: '2015-12-31 23:59:59',
+	end_time: '2016-01-31 00:00:00',
 });
 ```
 
@@ -134,22 +134,22 @@ Returns `{ url }` to download a report started with `generateSalesReport()`. Res
 ```ts
 const generated = await api.generateSalesReport(access_token, {
 	band_id: 1633770804,
-	start_time: "2021-01-01 00:00:00",
-	end_time: "2021-02-01 00:00:00",
-	format: "csv",
+	start_time: '2021-01-01 00:00:00',
+	end_time: '2021-02-01 00:00:00',
+	format: 'csv',
 });
 
-if ("error" in generated) throw new Error(generated.message);
+if ('error' in generated) throw new Error(generated.message);
 
 // poll until the report is ready
 let report = await api.fetchSalesReport(access_token, { token: generated.token });
 
-while ("error" in report && report.message === "Report hasn't generated yet") {
+while ('error' in report && report.message === "Report hasn't generated yet") {
 	await new Promise((resolve) => setTimeout(resolve, 5000));
 	report = await api.fetchSalesReport(access_token, { token: generated.token });
 }
 
-if ("error" in report) throw new Error(report.message);
+if ('error' in report) throw new Error(report.message);
 
 const csv = await (await fetch(report.url)).text();
 ```
@@ -168,8 +168,8 @@ Returns merchandise a label, band, or artist has available for purchase on Bandc
 ```ts
 await api.getMerchDetails(access_token, {
 	band_id: 1633770804,
-	start_time: "2015-12-31",
-	end_time: "2016-01-01",
+	start_time: '2015-12-31',
+	end_time: '2016-01-01',
 	member_band_id: 1925197437,
 	package_ids: [175167691, 1154611570],
 });
@@ -225,16 +225,16 @@ Updates shipped/unshipped status of merchandise orders
 await api.updateShipped(access_token, [
 	{
 		id: 1925197437,
-		id_type: "p",
+		id_type: 'p',
 		shipped: true,
-		notification_message: "Your items have shipped!",
-		ship_date: "2016-02-29 12:59:59",
-		carrier: "UPS",
-		tracking_code: "VM13243546US",
+		notification_message: 'Your items have shipped!',
+		ship_date: '2016-02-29 12:59:59',
+		carrier: 'UPS',
+		tracking_code: 'VM13243546US',
 	},
 	{
 		id: 4261657553,
-		id_type: "s",
+		id_type: 's',
 		shipped: false,
 	},
 ]);
@@ -255,8 +255,8 @@ Updates shipped/unshipped status of merchandise orders within given date range
 await api.markDateRangeAsShipped(access_token, {
 	band_id: 2293737955,
 	member_band_id: 4261657553,
-	start_time: "2015-12-31 23:59:59",
-	end_time: "2016-01-31 00:00:00",
+	start_time: '2015-12-31 23:59:59',
+	end_time: '2016-01-31 00:00:00',
 	email_notifications: true,
 });
 ```
@@ -277,14 +277,14 @@ Updates merch items' stock quantities (inventory levels)
 ```ts
 await api.updateQuantities(access_token, [
 	{
-		id_type: "p",
+		id_type: 'p',
 		id: 3387163565,
 		quantity_available: 365,
 		quantity_sold: 57,
 		origin_id: 12345698,
 	},
 	{
-		id_type: "o",
+		id_type: 'o',
 		id: 6789054322,
 		quantity_available: 45,
 		quantity_sold: 12,
@@ -308,13 +308,13 @@ Updates merch item stock-keeping unit (SKU)
 await api.updateSKU(access_token, [
 	{
 		id: 175167691,
-		id_type: "p",
-		sku: "AFIB",
+		id_type: 'p',
+		sku: 'AFIB',
 	},
 	{
 		id: 1154611570,
-		id_type: "o",
-		sku: "AFIB-XL",
+		id_type: 'o',
+		sku: 'AFIB-XL',
 	},
 ]);
 ```
@@ -330,13 +330,13 @@ Future versions of this library will create its types from these validator schem
 #### Valibot
 
 ```ts
-import * as validators from "@nutriot/bandcamp-api/schema/valibot";
+import * as validators from '@nutriot/bandcamp-api/schema/valibot';
 ```
 
 #### Zod
 
 ```ts
-import * as validators from "@nutriot/bandcamp-api/schema/zod";
+import * as validators from '@nutriot/bandcamp-api/schema/zod';
 ```
 
 ## License
