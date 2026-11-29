@@ -34,5 +34,5 @@ jobs:
             --rules-exclude=no-explicit-any \
             ./*.ts tests/**/*.ts
 
-          deno publish --dry-run
-          deno publish
+          deno publish --dry-run --allow-slow-types
+          deno publish --allow-slow-types

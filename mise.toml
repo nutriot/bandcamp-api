@@ -1,5 +1,6 @@
 [tools]
 node = "26"
+pnpm = "12.23.0"
 hk = "latest"
 pkl = "latest"
 
@@ -9,6 +10,3 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 
 [hooks]
 postinstall = "hk install --mise"
-
-[settings]
-node.corepack = true

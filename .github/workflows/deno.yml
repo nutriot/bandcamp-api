@@ -57,11 +57,6 @@ jobs:
       - name: Lint Source
         run: deno lint --rules-exclude=no-explicit-any --ignore=node_modules **/*.ts
 
+      # Live API tests run on Node only: Bandcamp rejects concurrent grants for one client
       - name: Run Tests
-        run: deno run --allow-all npm:uvu tests
-        env:
-          BANDCAMP_BAND_ID: ${{ secrets.BANDCAMP_BAND_ID }}
-          BANDCAMP_CLIENT_ID: ${{ secrets.BANDCAMP_CLIENT_ID }}
-          BANDCAMP_CLIENT_SECRET: ${{ secrets.BANDCAMP_CLIENT_SECRET }}
-          BANDCAMP_PACKAGE_IDS: ${{ secrets.BANDCAMP_PACKAGE_IDS }}
-          BANDCAMP_SALE_ID: ${{ secrets.BANDCAMP_SALE_ID }}
+        run: deno run --allow-all npm:uvu tests --ignore api
