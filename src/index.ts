@@ -120,7 +120,7 @@ export default class Bandcamp {
 	 *
 	 * @param {string} accessToken
 	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.GetMyBandsResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -129,7 +129,10 @@ export default class Bandcamp {
 	 *
 	 * @see {@link https://bandcamp.com/developer/account}
 	 */
-	public async getMyBands(accessToken: string, version: 1 | number = 1): Promise<BandcampApi.Result> {
+	public async getMyBands(
+		accessToken: string,
+		version: 1 | number = 1,
+	): Promise<BandcampApi.Result<BandcampApi.GetMyBandsResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/account/${version}/my_bands`;
 
 		const payload = {
@@ -138,7 +141,7 @@ export default class Bandcamp {
 			},
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.GetMyBandsResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -277,7 +280,7 @@ export default class Bandcamp {
 	 * @param {string} [body.end_time] - (optional) latest date items you are in interested in would have been added to Bandcamp; defaults to the time of the call
 	 * @param {array} [body.package_ids] - (optional) an array of package IDs that you wish to filter your results on
 	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.GetMerchDetailsResponse>>}
 	 *
 	 * @example
 	 * await api.getMerchDetails(credentials.access_token, {
@@ -294,7 +297,7 @@ export default class Bandcamp {
 		accessToken: string,
 		body: BandcampApi.GetMerchDetailsRequestBody,
 		version: 1 | number = 1,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.GetMerchDetailsResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/get_merch_details`;
 
 		const payload = {
@@ -304,7 +307,7 @@ export default class Bandcamp {
 			body: stringifyBody(body),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.GetMerchDetailsResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -315,7 +318,7 @@ export default class Bandcamp {
 	 * @param {number} [body.band_id] - (optional) Bandcamp ID of your label or the (usually) label on whose behalf you are querying (get this ID from my_bands in the Account API)
 	 * @param {number} [body.origin_id] - (optional) Bandcamp ID of a specific shipping origin you want to retrieve details for
 	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.GetShippingOriginResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -328,7 +331,7 @@ export default class Bandcamp {
 		accessToken: string,
 		body: BandcampApi.GetShippingOriginRequestBody = {},
 		version: 1 | number = 1,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.GetShippingOriginResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/get_shipping_origin_details`;
 
 		const payload = {
@@ -338,7 +341,7 @@ export default class Bandcamp {
 			body: JSON.stringify(body),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.GetShippingOriginResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -355,7 +358,7 @@ export default class Bandcamp {
 	 * @param {number} [body.origin_id] - (optional) filter orders on a particular shipping origin
 	 * @param {'csv' | 'json'} [body.format] - (optional) results format, default is 'json'; CSV isn't supported and resolves to an error
 	 * @param {number} [version] - (optional) version of the API, defaults to 4
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.GetOrdersResponse>>} v4 items; older versions return their own shape
 	 *
 	 * @example
 	 * await api.getOrders(credentials.access_token, {
@@ -367,8 +370,18 @@ export default class Bandcamp {
 	public async getOrders(
 		accessToken: string,
 		body: BandcampApi.GetOrdersRequestBody,
-		version: 1 | 2 | 3 | 4 | number = 4,
-	): Promise<BandcampApi.Result> {
+		version?: 4,
+	): Promise<BandcampApi.Result<BandcampApi.GetOrdersResponse>>;
+	public async getOrders(
+		accessToken: string,
+		body: BandcampApi.GetOrdersRequestBody,
+		version: 1 | 2 | 3 | number,
+	): Promise<BandcampApi.Result>;
+	public async getOrders(
+		accessToken: string,
+		body: BandcampApi.GetOrdersRequestBody,
+		version = 4,
+	): Promise<BandcampApi.Result<BandcampApi.GetOrdersResponse | Record<string, unknown>>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/get_orders`;
 
 		const payload = {
@@ -395,7 +408,7 @@ export default class Bandcamp {
 	 * @param {string} [items[].carrier] - (optional) name of the shipping carrier (displayed to buyer)
 	 * @param {number | string} [items[].tracking_code] - (optional) tracking code or number (displayed to buyer)
 	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.SuccessResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -423,7 +436,7 @@ export default class Bandcamp {
 		accessToken: string,
 		items: BandcampApi.UpdateShippedItems[],
 		version: 1 | 2 | number = 2,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.SuccessResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/update_shipped`;
 
 		const payload = {
@@ -433,7 +446,7 @@ export default class Bandcamp {
 			body: stringifyBody({ items }),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.SuccessResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -448,7 +461,7 @@ export default class Bandcamp {
 	 * @param {number} [body.origin_id] - (optional) Bandcamp ID of a specific origin which the items you want to update were shipped from
 	 * @param {boolean} [body.email_notifications] - (optional) true to send notifications, false to suppress, leave out (or send null) to honor selling band preferences
 	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.MarkDateRangeAsShippedResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -467,7 +480,7 @@ export default class Bandcamp {
 		accessToken: string,
 		body: BandcampApi.MarkDateRangeAsShippedRequestBody,
 		version: 1 | number = 1,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.MarkDateRangeAsShippedResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/mark_date_range_as_shipped`;
 
 		const payload = {
@@ -477,7 +490,7 @@ export default class Bandcamp {
 			body: stringifyBody(body),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.MarkDateRangeAsShippedResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -491,7 +504,7 @@ export default class Bandcamp {
 	 * @param {number} items[].quantity_available - the new inventory level you want to set
 	 * @param {number} [items[].origin_id] - (optional) Bandcamp ID of a specific origin which the items you want to update were shipped from
 	 * @param {number} [version] - version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.SuccessResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -519,7 +532,7 @@ export default class Bandcamp {
 		accessToken: string,
 		items: BandcampApi.UpdateQuantitiesRequestBody[],
 		version: 1 | number = 1,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.SuccessResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/update_quantities`;
 
 		const payload = {
@@ -529,7 +542,7 @@ export default class Bandcamp {
 			body: JSON.stringify({ items }),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.SuccessResponse>(requestUrl, payload);
 	}
 
 	/**
@@ -541,7 +554,7 @@ export default class Bandcamp {
 	 * @param {'p' | 'o'} items[].id_type - "p" if id refers to a merch item (package), or "o" an item-option
 	 * @param {string} items[].sku - the new SKU for the merch item (package) or item-option
 	 * @param {number} [version] - version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.SuccessResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -565,7 +578,7 @@ export default class Bandcamp {
 		accessToken: string,
 		items: BandcampApi.UpdateSKURequestBody[],
 		version: 1 | number = 1,
-	): Promise<BandcampApi.Result> {
+	): Promise<BandcampApi.Result<BandcampApi.SuccessResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/update_sku`;
 
 		const payload = {
@@ -575,6 +588,6 @@ export default class Bandcamp {
 			body: JSON.stringify({ items }),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.SuccessResponse>(requestUrl, payload);
 	}
 }

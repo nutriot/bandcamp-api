@@ -29,6 +29,24 @@ export interface RefreshTokenRequestBody extends Omit<ClientCredentialsRequestBo
 	refresh_token: string;
 }
 
+/** Response of endpoints that only report whether the call succeeded. */
+export type SuccessResponse = {
+	success: boolean;
+};
+
+type Band = {
+	subdomain: string;
+	band_id: number;
+	name: string;
+};
+
+export type GetMyBandsResponse = {
+	bands: (Band & {
+		/** Only present on label accounts. */
+		member_bands?: Band[];
+	})[];
+};
+
 export type SalesReportRequestBody = {
 	band_id: number;
 	member_band_id?: number;
@@ -123,9 +141,59 @@ export type GetMerchDetailsRequestBody = {
 	package_ids?: number[];
 };
 
+type MerchQuantities = {
+	quantity_available: number;
+	quantity_sold: number;
+};
+
+/** One merch item (package) returned by `get_merch_details`. */
+type MerchItem = {
+	package_id: number;
+	album_title: string | null;
+	title: string;
+	image_url: string;
+	/** Across all origins. `null` means unlimited. */
+	quantity_available: number | null;
+	/** Across all origins. */
+	quantity_sold: number;
+	price: number;
+	currency: string;
+	subdomain: string;
+	is_set_price: number | null;
+	begins_shipping_on: string;
+	sku: string;
+	/** `null` when the item has no options. */
+	options:
+		| (MerchQuantities & {
+				option_id: number;
+				title: string;
+				sku: string;
+		  })[]
+		| null;
+	origin_quantities: (MerchQuantities & {
+		origin_id: number;
+		option_quantities: (MerchQuantities & { option_id: number })[];
+	})[];
+};
+
+export type GetMerchDetailsResponse = SuccessResponse & {
+	items: MerchItem[];
+};
+
 export type GetShippingOriginRequestBody = {
 	band_id?: number;
 	origin_id?: number;
+};
+
+export type GetShippingOriginResponse = SuccessResponse & {
+	shipping_origins: {
+		origin_id: number;
+		band_id: number;
+		country_name: string;
+		state_name: string | null;
+		/** Empty string when not available. */
+		state_code: string;
+	}[];
 };
 
 export interface GetOrdersRequestBody {
@@ -139,6 +207,49 @@ export interface GetOrdersRequestBody {
 	/** CSV isn't supported: a CSV body resolves to an error. */
 	format?: 'csv' | 'json';
 }
+
+/** One purchased item returned by `get_orders` v4. There's one entry per item, not per order. */
+type OrderItem = {
+	order_date: string;
+	sale_item_id: number;
+	payment_id: number;
+	paypal_id: string;
+	payment_state: 'pending' | 'paid' | 'failed' | 'refunded';
+	sku: string;
+	item_name: string;
+	item_url: string;
+	artist: string;
+	option: string | null;
+	quantity: number;
+	discount_code: string | null;
+	sub_total: number;
+	tax: number;
+	shipping: number;
+	order_total: number;
+	currency: string;
+	ship_from_country_name: string;
+	buyer_name: string;
+	buyer_email: string;
+	buyer_phone: string | null;
+	buyer_note: string;
+	ship_notes: string;
+	ship_to_name: string;
+	ship_to_street: string;
+	ship_to_street_2: string | null;
+	ship_to_city: string;
+	ship_to_state: string;
+	ship_to_zip: string;
+	ship_to_country: string;
+	ship_to_country_code: string;
+	ship_to_phone: string;
+	/** `null` while unshipped. */
+	ship_date: string | null;
+	begins_shipping_on: string;
+};
+
+export type GetOrdersResponse = SuccessResponse & {
+	items: OrderItem[];
+};
 
 export interface UpdateShippedItems {
 	id: number;
@@ -159,6 +270,14 @@ export interface MarkDateRangeAsShippedRequestBody {
 	origin_id?: number;
 	email_notifications?: boolean;
 }
+
+export type MarkDateRangeAsShippedResponse = SuccessResponse & {
+	items: {
+		sale_item_id: number;
+		title: string;
+		buyer_name: string;
+	}[];
+};
 
 export interface UpdateQuantitiesRequestBody {
 	id: number;
