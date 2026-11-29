@@ -44,7 +44,7 @@ export default class Bandcamp {
 		try {
 			json = await response.json();
 		} catch {
-			// ponytail: non-JSON 2xx bodies (e.g. CSV) also land here; tickets 05/06 own report formats
+			// ponytail: non-JSON 2xx bodies (e.g. CSV) also land here; CSV is documented as unsupported
 			return normalizeErrors(null, fallback);
 		}
 
@@ -150,9 +150,9 @@ export default class Bandcamp {
 	 * @param {number} [body.member_band_id] - (optional) the unique id of a band you wish to filter your results on, if you're calling as or on behalf of a label
 	 * @param {Date | string} body.start_time -  the earliest UTC sale time an item could have and still be included in the results
 	 * @param {Date | string} [body.end_time] - (optional) the latest UTC sale time an item could have and still be included in the results (default is the time of the call)
-	 * @param {string} [body.format] - (optional) the format you wish to receive results in - either 'csv' or 'json' (default is 'json')
-	 * @param {number} [version] - (optional) version of the API
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @param {string} [body.format] - (deprecated) v4 only returns JSON; CSV responses on older versions resolve to an error
+	 * @param {number} [version] - (optional) version of the API, defaults to 4
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.SalesReportResponse>>} v4 line items; older versions return their own shape
 	 *
 	 * @example
 	 * ```ts
@@ -169,8 +169,18 @@ export default class Bandcamp {
 	public async getSalesReport(
 		accessToken: string,
 		body: BandcampApi.SalesReportRequestBody,
-		version: 1 | 2 | number = 2,
-	): Promise<BandcampApi.Result> {
+		version?: 4,
+	): Promise<BandcampApi.Result<BandcampApi.SalesReportResponse>>;
+	public async getSalesReport(
+		accessToken: string,
+		body: BandcampApi.SalesReportRequestBody,
+		version: number,
+	): Promise<BandcampApi.Result>;
+	public async getSalesReport(
+		accessToken: string,
+		body: BandcampApi.SalesReportRequestBody,
+		version = 4,
+	): Promise<BandcampApi.Result<BandcampApi.SalesReportResponse | Record<string, unknown>>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/sales/${version}/sales_report`;
 
 		const payload = {

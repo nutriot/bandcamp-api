@@ -112,7 +112,7 @@ test('sales_report', async () => {
 
 	const actual = await api.getSalesReport(BANDCAMP_ACCESS_TOKEN, body);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -120,7 +120,7 @@ test('sales_report', async () => {
 		throw new Error('Test failed');
 	}
 
-	assert.is(Object.keys(actual).length > 0, true);
+	assert.ok(Array.isArray(actual.report));
 });
 
 test('get_merch_details', async () => {

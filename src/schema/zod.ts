@@ -71,11 +71,12 @@ export const salesReport = {
 		...sharedSalesMerchProps,
 		format: format,
 	}),
-	response: z.union([
-		// JSON
-		z.record(
-			z.string().min(1),
+	response: z.object({
+		report: z.array(
 			z.object({
+				bandcamp_transaction_id: z.number().int(),
+				bandcamp_transaction_item_id: z.number().int(),
+				bandcamp_related_transaction_id: z.number().int().nullable(),
 				date: z.preprocess((date) => new Date(String(date)), z.date()),
 				paid_to: z.string(),
 				item_type: z.enum(['album', 'package', 'track']),
@@ -105,19 +106,21 @@ export const salesReport = {
 				quantity: z.number().int().gte(0),
 				discount_code: nullOrString,
 				sub_total: currency,
-				seller_tax: z.number(),
-				marketplace_tax: z.number(),
+				additional_fan_contribution: currency.nullable(),
+				seller_tax: z.number().nullable(),
+				marketplace_tax: z.number().nullable(),
+				tax_rate: z.number().nullable(),
+				collection_society_share: z.number().nullable(),
 				shipping: z.number().nullable(),
-				ship_from_country_name: z.string(), // TODO use literals?
+				ship_from_country_name: nullOrString, // TODO use literals?
 				transaction_fee: currency,
 				fee_type: z.enum(['creditcard', 'paypal']).nullable(), // TODO is it really 'creaditcard'?
 				item_total: currency,
 				amount_you_received: currency,
-				bandcamp_transaction_id: z.number().int(),
 				paypal_transaction_id: nullOrString,
 				net_amount: currency,
 				package: z.string(), // TODO can it be null?
-				option: z.null(), // TODO what values are there?
+				option: nullOrString, // TODO what values are there?
 				item_url: z.string().url(),
 				catalog_number: nullOrString,
 				upc: z.string(),
@@ -134,7 +137,7 @@ export const salesReport = {
 				ship_to_zip: nullOrString,
 				ship_to_country: nullOrString,
 				ship_to_country_code: nullOrString, // TODO use literals?
-				ship_date: dateString,
+				ship_date: dateString.nullable(),
 				ship_notes: nullOrString,
 				country: z.string(), // TODO literals?
 				country_code: z.string().length(2), // TODO literals?
@@ -145,10 +148,7 @@ export const salesReport = {
 				sku: nullOrString,
 			}),
 		),
-		z.object({
-			csv: z.string(),
-		}),
-	]),
+	}),
 };
 
 /**

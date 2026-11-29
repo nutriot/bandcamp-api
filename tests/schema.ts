@@ -46,39 +46,45 @@ test('date field accepts a Date or a string', () => {
 	accepts('getOrders', 'requestBody', { band_id: 1, start_time: '2016-01-31 23:00:00' });
 });
 
-const sale = {
-	date: '17 Jan 2019 18:06:31 GMT',
-	paid_to: 'seller@example.com',
-	item_type: 'package',
-	item_name: 'T-Shirt',
-	artist: 'Artist',
-	currency: 'EUR',
-	item_price: 20,
+// sales_report v4 example line item from https://bandcamp.com/developer/sales
+const lineItem = {
+	bandcamp_transaction_id: 2095918850,
+	bandcamp_transaction_item_id: 142901548,
+	bandcamp_related_transaction_id: null,
+	date: '04 Jan 2021 23:22:11 GMT',
+	paid_to: 'Bandcamp',
+	item_type: 'album',
+	item_name: 'Very Cool Band Greatest Hits',
+	artist: 'Very Cool Band',
+	currency: 'USD',
+	item_price: 9.99,
 	quantity: 1,
 	discount_code: null,
-	sub_total: 20,
-	seller_tax: 0,
-	marketplace_tax: 0,
+	sub_total: 9.99,
+	additional_fan_contribution: 1.0,
+	seller_tax: null,
+	marketplace_tax: null,
+	tax_rate: null,
+	collection_society_share: null,
 	shipping: null,
-	ship_from_country_name: 'Germany',
-	transaction_fee: 1,
-	fee_type: null,
-	item_total: 20,
-	amount_you_received: 17,
-	bandcamp_transaction_id: 123,
+	ship_from_country_name: null,
+	transaction_fee: 0.49,
+	fee_type: 'paypal',
+	item_total: 10.99,
+	amount_you_received: 10.5,
 	paypal_transaction_id: null,
-	net_amount: 17,
-	package: 'T-Shirt',
+	net_amount: 9.5,
+	package: 'digital download',
 	option: null,
-	item_url: 'https://artist.bandcamp.com/merch/t-shirt',
+	item_url: 'https://verycoolband.bandcamp.com/album/very-cool-band-greatest-hits',
 	catalog_number: null,
 	upc: '',
 	isrc: '',
-	buyer_name: 'Buyer',
-	buyer_email: 'buyer@example.com',
+	buyer_name: 'Chris Jones',
+	buyer_email: 'cjones@email.com',
 	buyer_phone: null,
 	buyer_note: null,
-	ship_to_name: null,
+	ship_to_name: '',
 	ship_to_street: '',
 	ship_to_street_2: '',
 	ship_to_city: null,
@@ -86,36 +92,39 @@ const sale = {
 	ship_to_zip: null,
 	ship_to_country: null,
 	ship_to_country_code: null,
-	ship_date: '2019-01-18 10:00:00',
+	ship_date: null,
 	ship_notes: null,
-	country: 'Germany',
-	country_code: 'DE',
-	region_or_state: '',
-	city: null,
-	referer: 'bandcamp',
-	referer_url: null,
+	country: 'United States',
+	country_code: 'US',
+	region_or_state: 'IL',
+	city: 'Townsville',
+	referer: 'Bandcamp search',
+	referer_url: 'bandcamp.com/app/android/search',
 	sku: null,
 };
 
-test('sales report accepts nullable strings as null', () => {
-	accepts('salesReport', 'response', { '1': sale });
+test('sales report accepts the documented v4 response', () => {
+	accepts('salesReport', 'response', { report: [lineItem] });
 });
 
-test('sales report accepts nullable strings as strings', () => {
+test('sales report accepts filled-in nullable fields', () => {
 	accepts('salesReport', 'response', {
-		'1': {
-			...sale,
-			discount_code: 'SUMMER',
-			shipping: 5,
-			fee_type: 'paypal',
-			referer_url: 'artist.bandcamp.com/merch',
-			sku: 'TS-01',
-		},
+		report: [
+			{
+				...lineItem,
+				bandcamp_related_transaction_id: 2095918849,
+				discount_code: 'SUMMER',
+				seller_tax: 1.5,
+				marketplace_tax: 0,
+				tax_rate: 19,
+				collection_society_share: 0.2,
+				shipping: 5,
+				ship_from_country_name: 'Germany',
+				ship_date: '2021-01-05 10:00:00',
+				sku: 'TS-01',
+			},
+		],
 	});
-});
-
-test('sales report accepts a CSV body', () => {
-	accepts('salesReport', 'response', { csv: 'date,paid_to\n' });
 });
 
 test.run();

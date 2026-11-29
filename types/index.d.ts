@@ -41,7 +41,69 @@ declare namespace BandcampApi {
 		member_band_id?: number;
 		start_time: Date | string;
 		end_time?: Date | string;
+		/** @deprecated v4 only returns JSON. CSV is unsupported, since a CSV body resolves to an error. */
 		format?: string;
+	};
+
+	/** One line item of a v4 sales report. */
+	type SalesReportLineItem = {
+		bandcamp_transaction_id: number;
+		bandcamp_transaction_item_id: number;
+		bandcamp_related_transaction_id: number | null;
+		date: string;
+		paid_to: string;
+		item_type: string;
+		item_name: string;
+		artist: string;
+		currency: string;
+		item_price: number;
+		quantity: number;
+		discount_code: string | null;
+		sub_total: number;
+		additional_fan_contribution: number | null;
+		seller_tax: number | null;
+		marketplace_tax: number | null;
+		tax_rate: number | null;
+		collection_society_share: number | null;
+		shipping: number | null;
+		ship_from_country_name: string | null;
+		transaction_fee: number;
+		fee_type: string | null;
+		item_total: number;
+		amount_you_received: number;
+		paypal_transaction_id: string | null;
+		net_amount: number;
+		package: string;
+		option: string | null;
+		item_url: string;
+		catalog_number: string | null;
+		upc: string;
+		isrc: string;
+		buyer_name: string;
+		buyer_email: string;
+		buyer_phone: string | null;
+		buyer_note: string | null;
+		ship_to_name: string | null;
+		ship_to_street: string;
+		ship_to_street_2: string;
+		ship_to_city: string | null;
+		ship_to_state: string | null;
+		ship_to_zip: string | null;
+		ship_to_country: string | null;
+		ship_to_country_code: string | null;
+		ship_date: string | null;
+		ship_notes: string | null;
+		country: string;
+		country_code: string;
+		region_or_state: string;
+		city: string | null;
+		referer: string;
+		referer_url: string | null;
+		sku: string | null;
+	};
+
+	type SalesReportResponse = {
+		report: SalesReportLineItem[];
 	};
 
 	type GetMerchDetailsRequestBody = {

@@ -104,4 +104,15 @@ test('every dated endpoint formats Dates, passes strings through and leaves the 
 	assert.instance(items[0].ship_date, Date);
 });
 
+test('sales report defaults to v4 and still honors a pinned version', async () => {
+	const calls = stubFetch(200, { report: [] });
+	const body = { band_id: 1, start_time: '2016-01-01 00:00:00' };
+
+	await api.getSalesReport('tok', body);
+	await api.getSalesReport('tok', body, 2);
+
+	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/sales_report');
+	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/sales_report');
+});
+
 test.run();

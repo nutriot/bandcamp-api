@@ -72,11 +72,12 @@ export const salesReport = {
 		...sharedSalesMerchProps,
 		format: format,
 	}),
-	response: v.union([
-		// JSON
-		v.record(
-			v.pipe(v.string(), v.minLength(1)),
+	response: v.object({
+		report: v.array(
 			v.object({
+				bandcamp_transaction_id: int,
+				bandcamp_transaction_item_id: int,
+				bandcamp_related_transaction_id: v.nullable(int),
 				date: v.pipe(
 					v.unknown(),
 					v.transform((date) => new Date(String(date))),
@@ -110,19 +111,21 @@ export const salesReport = {
 				quantity: v.pipe(v.number(), v.integer(), v.minValue(0)),
 				discount_code: nullOrString,
 				sub_total: currency,
-				seller_tax: v.number(),
-				marketplace_tax: v.number(),
+				additional_fan_contribution: v.nullable(currency),
+				seller_tax: v.nullable(v.number()),
+				marketplace_tax: v.nullable(v.number()),
+				tax_rate: v.nullable(v.number()),
+				collection_society_share: v.nullable(v.number()),
 				shipping: v.nullable(v.number()),
-				ship_from_country_name: v.string(), // TODO use literals?
+				ship_from_country_name: nullOrString, // TODO use literals?
 				transaction_fee: currency,
 				fee_type: v.nullable(v.picklist(['creditcard', 'paypal'])), // TODO is it really 'creaditcard'?
 				item_total: currency,
 				amount_you_received: currency,
-				bandcamp_transaction_id: int,
 				paypal_transaction_id: nullOrString,
 				net_amount: currency,
 				package: v.string(), // TODO can it be null?
-				option: v.null(), // TODO what values are there?
+				option: nullOrString, // TODO what values are there?
 				item_url: v.pipe(v.string(), v.url()),
 				catalog_number: nullOrString,
 				upc: v.string(),
@@ -139,7 +142,7 @@ export const salesReport = {
 				ship_to_zip: nullOrString,
 				ship_to_country: nullOrString,
 				ship_to_country_code: nullOrString, // TODO use literals?
-				ship_date: dateString,
+				ship_date: v.nullable(dateString),
 				ship_notes: nullOrString,
 				country: v.string(), // TODO literals?
 				country_code: v.pipe(v.string(), v.length(2)), // TODO literals?
@@ -150,10 +153,7 @@ export const salesReport = {
 				sku: nullOrString,
 			}),
 		),
-		v.object({
-			csv: v.string(),
-		}),
-	]),
+	}),
 };
 
 /**

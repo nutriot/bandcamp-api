@@ -89,9 +89,18 @@ await api.getMyBands(access_token);
 
 #### `getSalesReport()`
 
-Usage: `getSalesReport(accessToken, requestBody)`
+Usage: `getSalesReport(accessToken, requestBody, version?)`
 
 Returns your sales reports for a label, band, or artist
+
+> [!IMPORTANT]
+> This method uses version 4 of the sales report API by default, which is a breaking change:
+>
+> - The result is `{ report: [...] }`, an array of line items, instead of an object keyed by item ID
+> - Each line item adds `bandcamp_transaction_item_id`, `bandcamp_related_transaction_id`, `additional_fan_contribution`, `tax_rate` and `collection_society_share`
+> - The `format` option is deprecated. v4 only returns JSON. CSV isn't supported on any version, and a CSV response resolves to `{ error: true, message }`
+>
+> To keep using an older version, pin it explicitly, e.g. `getSalesReport(access_token, body, 2)`. Pinned versions return their own, untyped shape.
 
 <details>
 <summary><strong>Example</strong></summary>
