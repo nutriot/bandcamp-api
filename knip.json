@@ -2,7 +2,7 @@
 	"ignore": [
 		"src/schema/valibot.ts",
 		"src/schema/zod.ts",
-		"tests/api.ts",
+		"tests/**",
 		"tsdown.config.ts"
 	],
 	"ignoreBinaries": ["commitlint", "biome"],

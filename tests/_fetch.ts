@@ -8,9 +8,9 @@ export function stubFetch(status: number, body: string | object, headers: Record
 	const calls: [string, RequestInit][] = [];
 	const text = typeof body === 'string' ? body : JSON.stringify(body);
 
-	globalThis.fetch = (async (url: string, init: RequestInit) => {
+	globalThis.fetch = ((url: string, init: RequestInit) => {
 		calls.push([url, init]);
-		return new Response(text, { status, headers });
+		return Promise.resolve(new Response(text, { status, headers }));
 	}) as typeof fetch;
 
 	return calls;
