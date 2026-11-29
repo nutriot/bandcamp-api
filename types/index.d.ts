@@ -4,6 +4,13 @@ declare namespace BandcampApi {
 		secret: string;
 	};
 
+	type ErrorResponse = {
+		error: true;
+		message: string;
+	};
+
+	type Result<T = Record<string, unknown>> = T | ErrorResponse;
+
 	type ClientCredentialsResponse = {
 		access_token: string;
 		expires_in: number;

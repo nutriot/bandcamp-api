@@ -22,12 +22,15 @@ export function normalizeDate(
 /**
  * Normalizes the error responses from different API calls.
  *
- * @param {Record<string, string>} body - response body
+ * @param {Record<string, unknown>} body - response body
+ * @param {string} fallback - message to use when the body carries none, e.g. the HTTP status
  */
-export function normalizeErrors(body: Record<string, string>): unknown {
+export function normalizeErrors(body: Record<string, unknown> | null, fallback: string): BandcampApi.ErrorResponse {
+	const code = typeof body?.error === 'string' ? body.error : undefined;
+
 	return {
 		error: true,
-		message: body.error_description || body.error_message || body.message,
+		message: String(body?.error_description || body?.error_message || body?.message || code || fallback),
 	};
 }
 
