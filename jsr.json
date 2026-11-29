@@ -7,6 +7,6 @@
 		"./schema/zod": "./src/schema/zod.ts"
 	},
 	"publish": {
-		"include": ["./src/**", "./types/*", "jsr.json", "LICENSE", "README.md"]
+		"include": ["./src/**", "jsr.json", "LICENSE", "README.md"]
 	}
 }

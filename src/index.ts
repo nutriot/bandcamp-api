@@ -1,5 +1,5 @@
-import type BandcampApi from '../types/index.d.ts';
 import { normalizeErrors, queryStringify, stringifyBody } from './helpers.ts';
+import type * as BandcampApi from './types.ts';
 
 /**
  * TypeScript library for interacting with the Bandcamp API.

@@ -4,12 +4,12 @@
 		"allowSyntheticDefaultImports": true,
 		"declaration": true,
 		"module": "esnext",
-		"moduleResolution": "node",
+		"moduleResolution": "bundler",
 		"noEmit": true,
 		"outDir": "lib",
 		"skipLibCheck": true,
 		"strict": true,
-		"target": "esnext"
-	},
-	"typeRoots": ["./types", "./node_modules/@types"]
+		"target": "esnext",
+		"types": ["node"]
+	}
 }

@@ -1,4 +1,4 @@
-import type BandcampApi from '../types/index.d.ts';
+import type * as BandcampApi from './types.ts';
 
 /**
  * Serializes a request body, sending every `Date` in UTC as `YYYY-MM-DD HH:MM:SS`. Strings pass through.
