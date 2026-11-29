@@ -51,4 +51,17 @@ test('OAuth error without description keeps the error code', async () => {
 	assert.equal(actual, { error: true, message: 'invalid_grant' });
 });
 
+test('refreshToken sends the refresh_token grant, form-encoded', async () => {
+	const calls = stubFetch(200, { ok: true });
+
+	await api.refreshToken('r/1');
+
+	assert.is(calls[0][0], 'https://bandcamp.com/oauth_token');
+	assert.equal(calls[0][1].headers, {
+		Accept: 'application/json',
+		'Content-Type': 'application/x-www-form-urlencoded',
+	});
+	assert.is(calls[0][1].body, 'grant_type=refresh_token&client_id=1&client_secret=s&refresh_token=r%2F1');
+});
+
 test.run();

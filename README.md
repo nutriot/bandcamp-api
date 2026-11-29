@@ -46,7 +46,7 @@ const api = new Bandcamp({
 
 Usage: `getClientCredentials()`
 
-Returns access token and refresh token. Both expire after one hour.
+Returns access token and refresh token. The access token expires after one hour; use the refresh token to get a new one.
 
 <details>
 <summary><strong>Example</strong></summary>

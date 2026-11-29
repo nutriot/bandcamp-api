@@ -67,12 +67,8 @@ test('BANDCAMP_PACKAGE_IDS', () => {
 test('client_credentials', async () => {
 	const actual = await api.getClientCredentials();
 
-	if (actual.error) {
-		if (!isCI) {
-			console.log(actual);
-		}
-
-		return;
+	if ('error' in actual) {
+		throw new Error(actual.message);
 	}
 
 	BANDCAMP_ACCESS_TOKEN = actual.access_token;
@@ -84,12 +80,8 @@ test('client_credentials', async () => {
 test('refresh_token', async () => {
 	const actual = await api.refreshToken(BANDCAMP_REFRESH_TOKEN);
 
-	if (actual.error) {
-		if (!isCI) {
-			console.log(actual);
-		}
-
-		return;
+	if ('error' in actual) {
+		throw new Error(actual.message);
 	}
 
 	BANDCAMP_ACCESS_TOKEN = actual.access_token;

@@ -54,7 +54,7 @@ export default class Bandcamp {
 	/**
 	 * Get access and refresh token.
 	 *
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.ClientCredentialsResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -63,7 +63,7 @@ export default class Bandcamp {
 	 *
 	 * @see {@link https://bandcamp.com/developer#initial_access}
 	 */
-	public async getClientCredentials(): Promise<BandcampApi.Result> {
+	public async getClientCredentials(): Promise<BandcampApi.Result<BandcampApi.ClientCredentialsResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/oauth_token`;
 
 		const body: BandcampApi.ClientCredentialsRequestBody = {
@@ -79,14 +79,14 @@ export default class Bandcamp {
 			body: queryStringify(body),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.ClientCredentialsResponse>(requestUrl, payload);
 	}
 
 	/**
 	 * Access tokens expire in one hour. When this happens you can use the refresh token to get a new access token.
 	 *
 	 * @param {string} refreshToken
-	 * @returns {Promise<BandcampApi.Result>}
+	 * @returns {Promise<BandcampApi.Result<BandcampApi.ClientCredentialsResponse>>}
 	 *
 	 * @example
 	 * ```ts
@@ -95,11 +95,11 @@ export default class Bandcamp {
 	 *
 	 * @see {@link https://bandcamp.com/developer#refresh_tokens}
 	 */
-	async refreshToken(refreshToken: string): Promise<BandcampApi.Result> {
+	async refreshToken(refreshToken: string): Promise<BandcampApi.Result<BandcampApi.ClientCredentialsResponse>> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/oauth_token`;
 
 		const body: BandcampApi.RefreshTokenRequestBody = {
-			grant_type: 'client_credentials',
+			grant_type: 'refresh_token',
 			client_id: this.CLIENT_ID,
 			client_secret: this.CLIENT_SECRET,
 			refresh_token: refreshToken,
@@ -112,7 +112,7 @@ export default class Bandcamp {
 			body: queryStringify(body),
 		};
 
-		return await this.#post(requestUrl, payload);
+		return await this.#post<BandcampApi.ClientCredentialsResponse>(requestUrl, payload);
 	}
 
 	/**

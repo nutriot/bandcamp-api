@@ -20,12 +20,13 @@ declare namespace BandcampApi {
 	};
 
 	interface ClientCredentialsRequestBody {
-		grant_type: string;
+		grant_type: 'client_credentials';
 		client_id: string;
 		client_secret: string;
 	}
 
-	interface RefreshTokenRequestBody extends ClientCredentialsRequestBody {
+	interface RefreshTokenRequestBody extends Omit<ClientCredentialsRequestBody, 'grant_type'> {
+		grant_type: 'refresh_token';
 		refresh_token: string;
 	}
 
