@@ -143,12 +143,13 @@ declare namespace BandcampApi {
 		unshipped_only?: boolean;
 		name?: string;
 		origin_id?: number;
-		format?: string;
+		/** CSV isn't supported: a CSV body resolves to an error. */
+		format?: 'csv' | 'json';
 	}
 
 	interface UpdateShippedItems {
 		id: number;
-		id_type: string;
+		id_type: 'p' | 's';
 		shipped?: boolean;
 		notification?: boolean;
 		notification_message?: string;
@@ -158,17 +159,17 @@ declare namespace BandcampApi {
 	}
 
 	interface MarkDateRangeAsShippedRequestBody {
-		id: number;
-		member_band_id: number;
+		band_id: number;
+		member_band_id?: number;
 		start_time?: Date | string;
 		end_time: Date | string;
-		origin_id: number;
-		email_notifications: boolean;
+		origin_id?: number;
+		email_notifications?: boolean;
 	}
 
 	interface UpdateQuantitiesRequestBody {
 		id: number;
-		id_type: string;
+		id_type: 'p' | 'o';
 		quantity_sold: number;
 		quantity_available: number;
 		origin_id?: number;
@@ -176,7 +177,7 @@ declare namespace BandcampApi {
 
 	interface UpdateSKURequestBody {
 		id: number;
-		id_type: string;
+		id_type: 'p' | 'o';
 		sku: string;
 	}
 }

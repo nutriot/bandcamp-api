@@ -82,13 +82,12 @@ test('Date is sent in UTC as YYYY-MM-DD HH:MM:SS, regardless of TZ', async () =>
 
 test('every dated endpoint formats Dates, passes strings through and leaves the caller object alone', async () => {
 	const body = { band_id: 1, start_time: new Date('2016-01-31T23:00:00Z'), end_time: '2016-02-01 00:00:00' };
-	const items = [{ id: 1, id_type: 'p', ship_date: new Date('2016-02-29T12:59:59Z') }];
+	const items = [{ id: 1, id_type: 'p' as const, ship_date: new Date('2016-02-29T12:59:59Z') }];
 	const calls = stubFetch(200, {});
 
 	await api.getSalesReport('tok', body);
 	await api.getMerchDetails('tok', body);
 	await api.getOrders('tok', body);
-	// @ts-expect-error MarkDateRangeAsShippedRequestBody fields are wrong, fixed in ticket 07
 	await api.markDateRangeAsShipped('tok', body);
 	await api.updateShipped('tok', items);
 
@@ -159,6 +158,37 @@ test('async sales report methods accept v2', async () => {
 
 	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/2/generate_sales_report');
 	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/fetch_sales_report');
+});
+
+test('getOrders defaults to v4', async () => {
+	const calls = stubFetch(200, {});
+
+	await api.getOrders('tok', { band_id: 1 });
+
+	assert.is(calls[0][0], 'https://bandcamp.com/api/merchorders/4/get_orders');
+});
+
+test('markDateRangeAsShipped sends only band_id and end_time when that is all it gets', async () => {
+	const calls = stubFetch(200, {});
+
+	await api.markDateRangeAsShipped('tok', { band_id: 1, end_time: '2016-01-31 00:00:00' });
+
+	assert.equal(JSON.parse(String(calls[0][1].body)), { band_id: 1, end_time: '2016-01-31 00:00:00' });
+});
+
+test('id_type only accepts the documented literals', async () => {
+	stubFetch(200, {});
+
+	// @ts-expect-error update_shipped takes 'p' or 's'
+	await api.updateShipped('tok', [{ id: 1, id_type: 'x' }]);
+	// @ts-expect-error update_shipped takes 'p' or 's', not 'o'
+	await api.updateShipped('tok', [{ id: 1, id_type: 'o' }]);
+	// @ts-expect-error update_quantities takes 'p' or 'o'
+	await api.updateQuantities('tok', [{ id: 1, id_type: 'x', quantity_sold: 0, quantity_available: 1 }]);
+	// @ts-expect-error update_sku takes 'p' or 'o'
+	await api.updateSKU('tok', [{ id: 1, id_type: 'x', sku: 'A' }]);
+	// @ts-expect-error get_orders format is 'csv' or 'json'
+	await api.getOrders('tok', { band_id: 1, format: 'xml' });
 });
 
 test.run();

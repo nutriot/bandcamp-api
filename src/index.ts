@@ -322,7 +322,7 @@ export default class Bandcamp {
 	 * await api.getShippingOriginDetails(credentials.access_token);
 	 * ```
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#get_shipping_origin_details}
 	 */
 	public async getShippingOriginDetails(
 		accessToken: string,
@@ -353,8 +353,8 @@ export default class Bandcamp {
 	 * @param {boolean} [body.unshipped_only] - (optional) query for unshipped orders only - true or false, default is false
 	 * @param {string} [body.name] - (optional) filter orders on this item name (or title)
 	 * @param {number} [body.origin_id] - (optional) filter orders on a particular shipping origin
-	 * @param {string} [body.format] - (optional) results format: 'csv' or 'json' (default is 'json')
-	 * @param {number} [version] - (optional) version of the API
+	 * @param {'csv' | 'json'} [body.format] - (optional) results format, default is 'json'; CSV isn't supported and resolves to an error
+	 * @param {number} [version] - (optional) version of the API, defaults to 4
 	 * @returns {Promise<BandcampApi.Result>}
 	 *
 	 * @example
@@ -362,12 +362,12 @@ export default class Bandcamp {
 	 * 	band_id: 1633770804,
 	 * });
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#get_orders}
 	 */
 	public async getOrders(
 		accessToken: string,
 		body: BandcampApi.GetOrdersRequestBody,
-		version: 1 | 2 | 3 | number = 3,
+		version: 1 | 2 | 3 | 4 | number = 4,
 	): Promise<BandcampApi.Result> {
 		const requestUrl = `${this.BANDCAMP_BASE_URL}/api/merchorders/${version}/get_orders`;
 
@@ -417,7 +417,7 @@ export default class Bandcamp {
 	 * ]);
 	 * ```
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#update_shipped}
 	 */
 	public async updateShipped(
 		accessToken: string,
@@ -461,7 +461,7 @@ export default class Bandcamp {
 	 * });
 	 * ```
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#mark_date_range_as_shipped}
 	 */
 	public async markDateRangeAsShipped(
 		accessToken: string,
@@ -504,7 +504,7 @@ export default class Bandcamp {
 	 * 		origin_id: 12345698,
 	 * 	},
 	 * 	{
-	 * 		type: "o",
+	 * 		id_type: "o",
 	 * 		id: 6789054322,
 	 * 		quantity_available: 45,
 	 * 		quantity_sold: 12,
@@ -513,7 +513,7 @@ export default class Bandcamp {
 	 * ]);
 	 * ```
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#update_quantities}
 	 */
 	public async updateQuantities(
 		accessToken: string,
@@ -538,7 +538,7 @@ export default class Bandcamp {
 	 * @param {string} accessToken
 	 * @param {BandcampApi.UpdateSKURequestBody[]} items - array of items or item-options to update, where each array item is structured
 	 * @param {number} items[].id - merch item (package) and option ID
-	 * @param {'p', 'o'} items[].id_type - "p" if id refers to a merch item (package), or "o" an item-option
+	 * @param {'p' | 'o'} items[].id_type - "p" if id refers to a merch item (package), or "o" an item-option
 	 * @param {string} items[].sku - the new SKU for the merch item (package) or item-option
 	 * @param {number} [version] - version of the API
 	 * @returns {Promise<BandcampApi.Result>}
@@ -559,7 +559,7 @@ export default class Bandcamp {
 	 * ]);
 	 * ```
 	 *
-	 * @see {@link https://bandcamp.com/developer/sales}
+	 * @see {@link https://bandcamp.com/developer/merch#update_sku}
 	 */
 	public async updateSKU(
 		accessToken: string,

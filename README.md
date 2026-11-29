@@ -194,9 +194,12 @@ await api.getShippingOriginDetails(access_token);
 
 #### `getOrders()`
 
-Usage: `getOrders(accessToken, requestBody)`
+Usage: `getOrders(accessToken, requestBody, version?)`
 
 Returns merchandise orders placed with a band or label
+
+> [!NOTE]
+> This method uses version 4 by default, which reports failed PayPal eChecks as `failed` instead of paid. Pass `3` to pin the previous version. CSV isn't supported, and `format: "csv"` resolves to `{ error: true, message }`.
 
 <details>
 <summary><strong>Example</strong></summary>
@@ -281,7 +284,7 @@ await api.updateQuantities(access_token, [
 		origin_id: 12345698,
 	},
 	{
-		type: "o",
+		id_type: "o",
 		id: 6789054322,
 		quantity_available: 45,
 		quantity_sold: 12,
