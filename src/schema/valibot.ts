@@ -1,43 +1,23 @@
-import {
-	url,
-	array,
-	boolean,
-	date,
-	email,
-	integer,
-	isoDate,
-	literal,
-	maxLength,
-	minLength,
-	minValue,
-	null_,
-	number,
-	object,
-	optional,
-	picklist,
-	record,
-	string,
-	tuple,
-	union,
-} from 'valibot';
+import * as v from 'valibot';
 
-const currency = number([minValue(0)]);
-const format = optional(picklist(['csv', 'json']));
-const dateString = tuple([date(), string()]);
-const idType = picklist(['o', 'p']);
-const nullOrString = tuple([null_(), string()]);
+const int = v.pipe(v.number(), v.integer());
+const currency = v.pipe(v.number(), v.minValue(0));
+const format = v.optional(v.picklist(['csv', 'json']));
+const dateString = v.union([v.date(), v.string()]);
+const idType = v.picklist(['o', 'p']);
+const nullOrString = v.nullable(v.string());
 
 const sharedCredentialProps = {
-	grant_type: literal('client_credentials'),
-	client_id: number([integer()]),
-	client_secret: string(),
+	grant_type: v.literal('client_credentials'),
+	client_id: v.string(),
+	client_secret: v.string(),
 };
 
 const sharedSalesMerchProps = {
-	band_id: number([integer()]),
-	member_band_id: optional(number([integer()])),
+	band_id: int,
+	member_band_id: v.optional(int),
 	start_time: dateString,
-	end_time: optional(dateString),
+	end_time: v.optional(dateString),
 };
 
 /**
@@ -45,14 +25,14 @@ const sharedSalesMerchProps = {
  * @see {@link https://bandcamp.com/developer}
  */
 export const clientCredentials = {
-	requestBody: object(sharedCredentialProps),
+	requestBody: v.object(sharedCredentialProps),
 	response: undefined,
 };
 
 export const refreshToken = {
-	requestBody: object({
+	requestBody: v.object({
 		...sharedCredentialProps,
-		refresh_token: string(),
+		refresh_token: v.string(),
 	}),
 	response: undefined,
 };
@@ -63,17 +43,21 @@ export const refreshToken = {
  */
 export const getMyBands = {
 	requestBody: undefined,
-	reponse: object({
-		bands: array(
-			object({
-				subdomain: string(),
-				band_id: number([integer()]),
-				name: string(),
-				member_bands: object({
-					subdomain: string(),
-					band_id: number([integer()]),
-					name: string(),
-				}),
+	response: v.object({
+		bands: v.array(
+			v.object({
+				subdomain: v.string(),
+				band_id: int,
+				name: v.string(),
+				member_bands: v.optional(
+					v.array(
+						v.object({
+							subdomain: v.string(),
+							band_id: int,
+							name: v.string(),
+						}),
+					),
+				),
 			}),
 		),
 	}),
@@ -84,68 +68,72 @@ export const getMyBands = {
  * @see {@link https://bandcamp.com/developer/sales}
  */
 export const salesReport = {
-	requestBody: object({
+	requestBody: v.object({
 		...sharedSalesMerchProps,
 		format: format,
 	}),
-	response: tuple([
+	response: v.union([
 		// JSON
-		record(
-			string([minLength(1)]),
-			object({
-				date: string([isoDate()]),
-				paid_to: tuple([string(), string([email()])]),
-				item_type: tuple([literal('album'), literal('package'), literal('track')]),
-				item_name: string(),
-				artist: string(),
-				currency: union([
-					literal('AUD'),
-					literal('CAD'),
-					literal('CHF'),
-					literal('CZK'),
-					literal('DKK'),
-					literal('EUR'),
-					literal('GBP'),
-					literal('HKD'),
-					literal('HUF'),
-					literal('ILS'),
-					literal('JPY'),
-					literal('MXN'),
-					literal('NOK'),
-					literal('NZD'),
-					literal('PLN'),
-					literal('SEK'),
-					literal('SGD'),
-					literal('USD'),
+		v.record(
+			v.pipe(v.string(), v.minLength(1)),
+			v.object({
+				date: v.pipe(
+					v.unknown(),
+					v.transform((date) => new Date(String(date))),
+					v.date(),
+				),
+				paid_to: v.string(),
+				item_type: v.picklist(['album', 'package', 'track']),
+				item_name: v.string(),
+				artist: v.string(),
+				currency: v.picklist([
+					'AUD',
+					'CAD',
+					'CHF',
+					'CZK',
+					'DKK',
+					'EUR',
+					'GBP',
+					'HKD',
+					'HUF',
+					'ILS',
+					'JPY',
+					'MXN',
+					'NOK',
+					'NZD',
+					'PLN',
+					'SEK',
+					'SGD',
+					'USD',
 				]),
 				item_price: currency,
-				quantity: number([integer(), minValue(0)]),
+				quantity: v.pipe(v.number(), v.integer(), v.minValue(0)),
 				discount_code: nullOrString,
 				sub_total: currency,
-				seller_tax: number(),
-				marketplace_tax: number(),
-				shipping: tuple([null_(), number()]),
-				ship_from_country_name: string(), // TODO use literals?,
+				seller_tax: v.number(),
+				marketplace_tax: v.number(),
+				shipping: v.nullable(v.number()),
+				ship_from_country_name: v.string(), // TODO use literals?
 				transaction_fee: currency,
-				fee_type: tuple([null_(), literal('creditcard'), literal('paypal')]), // TODO is it really 'creaditcard'?,
+				fee_type: v.nullable(v.picklist(['creditcard', 'paypal'])), // TODO is it really 'creaditcard'?
 				item_total: currency,
 				amount_you_received: currency,
-				bandcamp_transaction_id: number([integer()]),
+				bandcamp_transaction_id: int,
 				paypal_transaction_id: nullOrString,
 				net_amount: currency,
-				package: string(), // TOD: can it be null?
-				option: null_(), // TODO what values are there?
-				item_url: string([url()]),
+				package: v.string(), // TODO can it be null?
+				option: v.null(), // TODO what values are there?
+				item_url: v.pipe(v.string(), v.url()),
 				catalog_number: nullOrString,
-				upc: string(),
-				isrc: string(),
-				buyer_name: string(),
-				buyer_email: string([email()]),
+				upc: v.string(),
+				isrc: v.string(),
+				buyer_name: v.string(),
+				buyer_email: v.pipe(v.string(), v.email()),
 				buyer_phone: nullOrString,
 				buyer_note: nullOrString,
 				ship_to_name: nullOrString,
-				ship_to_street: string(),
-				ship_to_street_2: string(),
+				ship_to_street: v.string(),
+				ship_to_street_2: v.string(),
 				ship_to_city: nullOrString,
 				ship_to_state: nullOrString,
 				ship_to_zip: nullOrString,
@@ -153,17 +141,17 @@ export const salesReport = {
 				ship_to_country_code: nullOrString, // TODO use literals?
 				ship_date: dateString,
 				ship_notes: nullOrString,
-				country: string(), // TODO literals?
-				country_code: string([maxLength(2)]), // TODO literals?
-				region_or_state: string(),
+				country: v.string(), // TODO literals?
+				country_code: v.pipe(v.string(), v.length(2)), // TODO literals?
+				region_or_state: v.string(),
 				city: nullOrString,
-				referer: string(),
-				referer_url: string(), // TODO url without protocol
+				referer: v.string(),
+				referer_url: nullOrString,
 				sku: nullOrString,
 			}),
 		),
-		object({
-			csv: string(),
+		v.object({
+			csv: v.string(),
 		}),
 	]),
 };
@@ -173,82 +161,82 @@ export const salesReport = {
  * @see {@link https://bandcamp.com/developer/merch}
  */
 export const getMerchDetails = {
-	requestBody: object({
+	requestBody: v.object({
 		...sharedSalesMerchProps,
-		package_ids: array(number([integer()])),
+		package_ids: v.optional(v.array(int)),
 	}),
 	response: undefined,
 };
 
 export const getShippingOrigin = {
-	requestBody: object({
-		band_id: optional(number([integer()])),
-		origin_id: optional(number([integer()])),
+	requestBody: v.object({
+		band_id: v.optional(int),
+		origin_id: v.optional(int),
 	}),
 	response: undefined,
 };
 
 export const getOrders = {
-	requestBody: object({
-		band_id: number([integer()]),
-		member_band_id: optional(number([integer()])),
-		start_time: optional(dateString),
-		end_time: optional(dateString),
-		unshipped_only: optional(boolean()),
-		name: optional(string()),
-		origin_id: optional(number([integer()])),
+	requestBody: v.object({
+		band_id: int,
+		member_band_id: v.optional(int),
+		start_time: v.optional(dateString),
+		end_time: v.optional(dateString),
+		unshipped_only: v.optional(v.boolean()),
+		name: v.optional(v.string()),
+		origin_id: v.optional(int),
 		format: format,
 	}),
 	response: undefined,
 };
 
 export const updateShippedItems = {
-	requestBody: array(
-		object({
-			id: number([integer()]),
-			id_type: picklist(['p', 's']),
-			shipped: optional(boolean()),
-			notification: optional(boolean()),
-			notification_message: optional(string()),
-			ship_date: optional(dateString),
-			carrier: optional(string()),
-			tracking_code: optional(tuple([number([integer()]), string()])),
+	requestBody: v.array(
+		v.object({
+			id: int,
+			id_type: v.picklist(['p', 's']),
+			shipped: v.optional(v.boolean()),
+			notification: v.optional(v.boolean()),
+			notification_message: v.optional(v.string()),
+			ship_date: v.optional(dateString),
+			carrier: v.optional(v.string()),
+			tracking_code: v.optional(v.union([int, v.string()])),
 		}),
 	),
 	response: undefined,
 };
 
 export const markDateRangeAsShipped = {
-	requestBody: object({
-		band_id: number([integer()]),
-		member_band_id: optional(number([integer()])),
-		start_time: optional(dateString),
+	requestBody: v.object({
+		band_id: int,
+		member_band_id: v.optional(int),
+		start_time: v.optional(dateString),
 		end_time: dateString,
-		origin_id: optional(number([integer()])),
-		email_notifications: optional(boolean()),
+		origin_id: v.optional(int),
+		email_notifications: v.optional(v.boolean()),
 	}),
 	response: undefined,
 };
 
 export const updateQuantities = {
-	requestBody: array(
-		object({
-			id: number([integer()]),
+	requestBody: v.array(
+		v.object({
+			id: int,
 			id_type: idType,
-			quantity_sold: number([integer()]),
-			quantity_available: number([integer()]),
-			origin_id: optional(number([integer()])),
+			quantity_sold: int,
+			quantity_available: int,
+			origin_id: v.optional(int),
 		}),
 	),
 	response: undefined,
 };
 
 export const updateSku = {
-	requestBody: array(
-		object({
-			id: number([integer()]),
+	requestBody: v.array(
+		v.object({
+			id: int,
 			id_type: idType,
-			sku: string(),
+			sku: v.string(),
 		}),
 	),
 	response: undefined,

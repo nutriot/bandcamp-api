@@ -2,25 +2,13 @@ import { z } from 'zod';
 
 const currency = z.number().min(0);
 const format = z.union([z.literal('csv'), z.literal('json')]).optional();
-const dateString = z.tuple([z.date(), z.string()]);
+const dateString = z.union([z.date(), z.string()]);
 const idType = z.union([z.literal('o'), z.literal('p')]);
-const nullOrString = z.tuple([z.null(), z.string()]);
-const refererUrl = z.tuple([
-	z.null(),
-	z
-		.string()
-		.url()
-		.refine((value) => {
-			const url = new URL(value);
-			const regex = new RegExp(`^${url.protocol}//`);
-
-			return `${url.href}`.replace(regex, '');
-		}),
-]);
+const nullOrString = z.string().nullable();
 
 const sharedCredentialProps = {
 	grant_type: z.literal('client_credentials'),
-	client_id: z.number().int(),
+	client_id: z.string(),
 	client_secret: z.string(),
 };
 
@@ -54,18 +42,20 @@ export const refreshToken = {
  */
 export const getMyBands = {
 	requestBody: undefined,
-	reponse: z.object({
+	response: z.object({
 		bands: z.array(
 			z.object({
 				subdomain: z.string(),
 				band_id: z.number().int(),
 				name: z.string(),
 				member_bands: z
-					.object({
-						subdomain: z.string(),
-						band_id: z.number().int(),
-						name: z.string(),
-					})
+					.array(
+						z.object({
+							subdomain: z.string(),
+							band_id: z.number().int(),
+							name: z.string(),
+						}),
+					)
 					.optional(),
 			}),
 		),
@@ -81,14 +71,14 @@ export const salesReport = {
 		...sharedSalesMerchProps,
 		format: format,
 	}),
-	response: z.tuple([
-		//JSON
+	response: z.union([
+		// JSON
 		z.record(
 			z.string().min(1),
 			z.object({
 				date: z.preprocess((date) => new Date(String(date)), z.date()),
-				paid_to: z.tuple([z.string(), z.string().email()]),
-				item_type: z.tuple([z.literal('album'), z.literal('package'), z.literal('track')]),
+				paid_to: z.string(),
+				item_type: z.enum(['album', 'package', 'track']),
 				item_name: z.string(),
 				artist: z.string(),
 				currency: z.union([
@@ -117,10 +107,10 @@ export const salesReport = {
 				sub_total: currency,
 				seller_tax: z.number(),
 				marketplace_tax: z.number(),
-				shipping: z.tuple([z.null(), z.number()]),
+				shipping: z.number().nullable(),
 				ship_from_country_name: z.string(), // TODO use literals?
 				transaction_fee: currency,
-				fee_type: z.tuple([z.null(), z.literal('creditcard'), z.literal('paypal')]), // TODO is it really 'creaditcard'?
+				fee_type: z.enum(['creditcard', 'paypal']).nullable(), // TODO is it really 'creaditcard'?
 				item_total: currency,
 				amount_you_received: currency,
 				bandcamp_transaction_id: z.number().int(),
@@ -151,7 +141,7 @@ export const salesReport = {
 				region_or_state: z.string(),
 				city: nullOrString,
 				referer: z.string(),
-				referer_url: refererUrl,
+				referer_url: nullOrString,
 				sku: nullOrString,
 			}),
 		),
@@ -168,7 +158,7 @@ export const salesReport = {
 export const getMerchDetails = {
 	requestBody: z.object({
 		...sharedSalesMerchProps,
-		package_ids: z.number().int().array(),
+		package_ids: z.number().int().array().optional(),
 	}),
 	response: undefined,
 };
@@ -205,7 +195,7 @@ export const updateShippedItems = {
 			notification_message: z.string().optional(),
 			ship_date: dateString.optional(),
 			carrier: z.string().optional(),
-			tracking_code: z.tuple([z.number().int(), z.string()]).optional(),
+			tracking_code: z.union([z.number().int(), z.string()]).optional(),
 		}),
 	),
 	response: undefined,
