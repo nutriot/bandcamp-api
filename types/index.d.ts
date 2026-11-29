@@ -41,7 +41,7 @@ declare namespace BandcampApi {
 		member_band_id?: number;
 		start_time: Date | string;
 		end_time?: Date | string;
-		/** @deprecated v4 only returns JSON. CSV is unsupported, since a CSV body resolves to an error. */
+		/** @deprecated v4 only returns JSON, and a CSV body resolves to an error. Use `generateSalesReport()` for CSV. */
 		format?: string;
 	};
 
@@ -104,6 +104,22 @@ declare namespace BandcampApi {
 
 	type SalesReportResponse = {
 		report: SalesReportLineItem[];
+	};
+
+	type GenerateSalesReportRequestBody = Omit<SalesReportRequestBody, 'format'> & {
+		format?: 'csv' | 'json';
+	};
+
+	type GenerateSalesReportResponse = {
+		token: string;
+	};
+
+	type FetchSalesReportRequestBody = {
+		token: string;
+	};
+
+	type FetchSalesReportResponse = {
+		url: string;
 	};
 
 	type GetMerchDetailsRequestBody = {

@@ -116,6 +116,46 @@ await api.getSalesReport(access_token, {
 
 </details>
 
+#### `generateSalesReport()`
+
+Usage: `generateSalesReport(accessToken, requestBody, version?)`
+
+Starts generating a sales report in the background and returns `{ token }`. Takes the same parameters as `getSalesReport()`, plus `format` (`"csv"` or `"json"`, default `"json"`). Use this instead of `getSalesReport()` for large reports or CSV. Defaults to version 4; pass `2` to use version 2.
+
+#### `fetchSalesReport()`
+
+Usage: `fetchSalesReport(accessToken, { token }, version?)`
+
+Returns `{ url }` to download a report started with `generateSalesReport()`. Resolves to `{ error: true, message }` when the token is invalid or the report hasn't been generated yet. Defaults to version 4; pass `2` to use version 2.
+
+<details>
+<summary><strong>Example</strong></summary>
+
+```ts
+const generated = await api.generateSalesReport(access_token, {
+	band_id: 1633770804,
+	start_time: "2021-01-01 00:00:00",
+	end_time: "2021-02-01 00:00:00",
+	format: "csv",
+});
+
+if ("error" in generated) throw new Error(generated.message);
+
+// poll until the report is ready
+let report = await api.fetchSalesReport(access_token, { token: generated.token });
+
+while ("error" in report && report.message === "Report hasn't generated yet") {
+	await new Promise((resolve) => setTimeout(resolve, 5000));
+	report = await api.fetchSalesReport(access_token, { token: generated.token });
+}
+
+if ("error" in report) throw new Error(report.message);
+
+const csv = await (await fetch(report.url)).text();
+```
+
+</details>
+
 #### `getMerchDetails()`
 
 Usage: `getMerchDetails(accessToken, requestBody)`

@@ -127,4 +127,18 @@ test('sales report accepts filled-in nullable fields', () => {
 	});
 });
 
+// generate_sales_report / fetch_sales_report examples from https://bandcamp.com/developer/sales
+test('async sales report schemas accept the documented examples', () => {
+	accepts('generateSalesReport', 'requestBody', {
+		band_id: 1633770804,
+		member_band_id: 1925197437,
+		start_time: '2021-01-01 00:00:00',
+		end_time: '2021-02-01 00:00:00',
+		format: 'json',
+	});
+	accepts('generateSalesReport', 'response', { token: '1633770804-c3e3910398c0009a2e43a01b286c9a60' });
+	accepts('fetchSalesReport', 'requestBody', { token: '1633770804-c3e3910398c0009a2e43a01b286c9a60' });
+	accepts('fetchSalesReport', 'response', { url: 'https://bandcamp.com/report.csv' });
+});
+
 test.run();

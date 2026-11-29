@@ -115,4 +115,50 @@ test('sales report defaults to v4 and still honors a pinned version', async () =
 	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/sales_report');
 });
 
+test('generateSalesReport posts to v4 and returns the token', async () => {
+	const calls = stubFetch(200, { token: '1633770804-c3e3910398c0009a2e43a01b286c9a60' });
+
+	const actual = await api.generateSalesReport('tok', {
+		band_id: 1633770804,
+		start_time: new Date('2021-01-01T00:00:00Z'),
+		format: 'csv',
+	});
+
+	assert.equal(actual, { token: '1633770804-c3e3910398c0009a2e43a01b286c9a60' });
+	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/generate_sales_report');
+	assert.equal(JSON.parse(String(calls[0][1].body)), {
+		band_id: 1633770804,
+		start_time: '2021-01-01 00:00:00',
+		format: 'csv',
+	});
+});
+
+test('fetchSalesReport posts the token to v4 and returns the download url', async () => {
+	const calls = stubFetch(200, { url: 'https://bandcamp.com/report.csv' });
+
+	const actual = await api.fetchSalesReport('tok', { token: 't-1' });
+
+	assert.equal(actual, { url: 'https://bandcamp.com/report.csv' });
+	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/4/fetch_sales_report');
+	assert.equal(JSON.parse(String(calls[0][1].body)), { token: 't-1' });
+});
+
+test('fetchSalesReport resolves a report that is not ready yet to a normalized error', async () => {
+	stubFetch(200, { error: true, error_message: "Report hasn't generated yet" });
+
+	const actual = await api.fetchSalesReport('tok', { token: 't-1' });
+
+	assert.equal(actual, { error: true, message: "Report hasn't generated yet" });
+});
+
+test('async sales report methods accept v2', async () => {
+	const calls = stubFetch(200, {});
+
+	await api.generateSalesReport('tok', { band_id: 1, start_time: '2021-01-01 00:00:00' }, 2);
+	await api.fetchSalesReport('tok', { token: 't-1' }, 2);
+
+	assert.is(calls[0][0], 'https://bandcamp.com/api/sales/2/generate_sales_report');
+	assert.is(calls[1][0], 'https://bandcamp.com/api/sales/2/fetch_sales_report');
+});
+
 test.run();

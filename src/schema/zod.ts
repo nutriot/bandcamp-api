@@ -151,6 +151,22 @@ export const salesReport = {
 	}),
 };
 
+export const generateSalesReport = {
+	requestBody: salesReport.requestBody,
+	response: z.object({
+		token: z.string(),
+	}),
+};
+
+export const fetchSalesReport = {
+	requestBody: z.object({
+		token: z.string(),
+	}),
+	response: z.object({
+		url: z.string().url(),
+	}),
+};
+
 /**
  * Merchant API
  * @see {@link https://bandcamp.com/developer/merch}
