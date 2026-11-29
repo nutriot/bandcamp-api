@@ -12,6 +12,7 @@ const api = new Bandcamp({
 
 const date = new Date();
 const start_time = new Date('2018-01-01');
+const band_id = Number(env.BANDCAMP_BAND_ID);
 const package_ids = String(env.BANDCAMP_PACKAGE_IDS).split('|');
 
 let BANDCAMP_ACCESS_TOKEN: string;
@@ -93,7 +94,7 @@ test('refresh_token', async () => {
 test('my_bands', async () => {
 	const actual = await api.getMyBands(BANDCAMP_ACCESS_TOKEN);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -101,12 +102,12 @@ test('my_bands', async () => {
 		throw new Error('Test failed');
 	}
 
-	assert.is(actual.bands.length > 0, true);
+	assert.ok(Array.isArray(actual.bands) && actual.bands.length > 0);
 });
 
 test('sales_report', async () => {
 	const body = {
-		band_id: env.BANDCAMP_BAND_ID,
+		band_id: band_id,
 		start_time: start_time,
 	};
 
@@ -125,13 +126,13 @@ test('sales_report', async () => {
 
 test('get_merch_details', async () => {
 	const body = {
-		band_id: env.BANDCAMP_BAND_ID,
+		band_id: band_id,
 		start_time: start_time,
 	};
 
 	const actual = await api.getMerchDetails(BANDCAMP_ACCESS_TOKEN, body);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -144,12 +145,12 @@ test('get_merch_details', async () => {
 
 test('get_shipping_origin_details', async () => {
 	const body = {
-		band_id: env.BANDCAMP_BAND_ID,
+		band_id: band_id,
 	};
 
 	const actual = await api.getShippingOriginDetails(BANDCAMP_ACCESS_TOKEN, body);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -162,12 +163,12 @@ test('get_shipping_origin_details', async () => {
 
 test('get_orders', async () => {
 	const body = {
-		band_id: env.BANDCAMP_BAND_ID,
+		band_id: band_id,
 	};
 
 	const actual = await api.getOrders(BANDCAMP_ACCESS_TOKEN, body);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -180,14 +181,14 @@ test('get_orders', async () => {
 
 test('mark_date_range_as_shipped', async () => {
 	const body = {
-		band_id: env.BANDCAMP_BAND_ID,
+		band_id: band_id,
 		end_time: date,
 		email_notifications: false,
 	};
 
 	const actual = await api.markDateRangeAsShipped(BANDCAMP_ACCESS_TOKEN, body);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -201,8 +202,8 @@ test('mark_date_range_as_shipped', async () => {
 test('update_quantities', async () => {
 	const items = [
 		{
-			id: package_ids[0],
-			id_type: 'p',
+			id: Number(package_ids[0]),
+			id_type: 'p' as const,
 			quantity_available: 0,
 			quantity_sold: 0,
 		},
@@ -210,7 +211,7 @@ test('update_quantities', async () => {
 
 	const actual = await api.updateQuantities(BANDCAMP_ACCESS_TOKEN, items);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
@@ -224,15 +225,15 @@ test('update_quantities', async () => {
 test('update_sku', async () => {
 	const items = [
 		{
-			id: package_ids[0],
-			id_type: 'p',
+			id: Number(package_ids[0]),
+			id_type: 'p' as const,
 			sku: 'TEST_SKU',
 		},
 	];
 
 	const actual = await api.updateSKU(BANDCAMP_ACCESS_TOKEN, items);
 
-	if (actual.error) {
+	if ('error' in actual) {
 		if (!isCI) {
 			console.log(actual);
 		}
