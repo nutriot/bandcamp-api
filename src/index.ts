@@ -162,9 +162,9 @@ export default class Bandcamp {
 	 * 	start_time: "2015-12-31 23:59:59",
 	 * 	end_time: "2016-01-31 00:00:00",
 	 * });
+	 * ```
 	 *
 	 * @see {@link https://bandcamp.com/developer/sales}
-	 * ```
 	 */
 	public async getSalesReport(
 		accessToken: string,

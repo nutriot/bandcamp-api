@@ -1,8 +1,12 @@
 {
 	"name": "@nutriot/bandcamp-api",
 	"version": "0.5.5",
-	"exports": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./schema/valibot": "./src/schema/valibot.ts",
+		"./schema/zod": "./src/schema/zod.ts"
+	},
 	"publish": {
-		"include": ["./src/*", "./types/*", "jsr.json", "LICENSE", "README.md"]
+		"include": ["./src/**", "./types/*", "jsr.json", "LICENSE", "README.md"]
 	}
 }
