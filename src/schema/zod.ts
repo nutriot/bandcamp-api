@@ -121,12 +121,12 @@ export const salesReport = {
 				net_amount: currency,
 				package: z.string(), // TODO can it be null?
 				option: nullOrString, // TODO what values are there?
-				item_url: z.string().url(),
+				item_url: z.url(),
 				catalog_number: nullOrString,
 				upc: z.string(),
 				isrc: z.string(),
 				buyer_name: z.string(),
-				buyer_email: z.string().email(),
+				buyer_email: z.email(),
 				buyer_phone: nullOrString,
 				buyer_note: nullOrString,
 				ship_to_name: nullOrString,
@@ -163,7 +163,7 @@ export const fetchSalesReport = {
 		token: z.string(),
 	}),
 	response: z.object({
-		url: z.string().url(),
+		url: z.url(),
 	}),
 };
 

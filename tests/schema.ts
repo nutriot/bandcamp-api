@@ -6,7 +6,7 @@ import * as vb from '../src/schema/valibot.ts';
 import * as zd from '../src/schema/zod.ts';
 
 const accepts = (name: keyof typeof zd, key: 'requestBody' | 'response', input: unknown) => {
-	const zodResult = (zd[name][key] as z.ZodTypeAny).safeParse(input);
+	const zodResult = (zd[name][key] as z.ZodType).safeParse(input);
 	const valibotResult = v.safeParse(vb[name][key] as v.GenericSchema, input);
 
 	assert.ok(zodResult.success, `zod rejected: ${JSON.stringify(zodResult.error?.issues)}`);
