@@ -251,7 +251,7 @@ importers:
         version: 12.1.1(@types/node@26.6.11)(typescript@5.8.3)
       tsdown:
         specifier: ^0.23.7
-        version: 0.23.7(publint@0.3.25)(typescript@5.8.3)
+        version: 0.23.7(publint@0.3.25)(typescript@5.8.3)(unrun@0.3.1)
       tslib:
         specifier: ^2.9.1
         version: 2.9.1
@@ -261,6 +261,9 @@ importers:
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
+      unrun:
+        specifier: ^0.3.1
+        version: 0.3.1
       uvu:
         specifier: ^0.5.6
         version: 0.5.6
@@ -2627,6 +2630,16 @@ packages:
     resolution: {integrity: sha512-VGXBUVwxKMBUznyffQweQABPRRW1vHZAbadFZud4pLFAqRGvv/96vafgjWFqzourzr8YonlQiPgH0YCJfawoGQ==}
     engines: {node: '>=12'}
 
+  unrun@0.3.1:
+    resolution: {integrity: sha512-onIck/oNnCaytwths1ZVp1LK2Gq2hPoyFhiHebObuUXqR3S0uHuLLaBK8K6mRRgV7Ptip8AnNvaUsgzwWwBZuA==}
+    engines: {node: ^22.13.0 || >=24.0.0}
+    hasBin: true
+    peerDependencies:
+      synckit: ^0.11.11
+    peerDependenciesMeta:
+      synckit:
+        optional: true
+
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
     hasBin: true
@@ -4787,7 +4800,7 @@ snapshots:
 
   tree-kill@1.2.2: {}
 
-  tsdown@0.23.7(publint@0.3.25)(typescript@5.8.3):
+  tsdown@0.23.7(publint@0.3.25)(typescript@5.8.3)(unrun@0.3.1):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -4806,6 +4819,7 @@ snapshots:
     optionalDependencies:
       publint: 0.3.25
       typescript: 5.8.3
+      unrun: 0.3.1
     transitivePeerDependencies:
       - '@volar/typescript'
       - '@vue/language-core'
@@ -4850,6 +4864,10 @@ snapshots:
   unique-string@3.0.0:
     dependencies:
       crypto-random-string: 4.0.0
+
+  unrun@0.3.1:
+    dependencies:
+      rolldown: 1.3.4
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
