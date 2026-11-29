@@ -1,22 +1,16 @@
 import type BandcampApi from '../types/index.d.ts';
 
 /**
- * Normalizes the date strings in the request body.
+ * Serializes a request body, sending every `Date` in UTC as `YYYY-MM-DD HH:MM:SS`. Strings pass through.
  *
- * @param {BandcampApi.GetOrdersRequestBody} body - request body
+ * @param {unknown} body - request body
  */
-export function normalizeDate(
-	body: BandcampApi.GetOrdersRequestBody | BandcampApi.MarkDateRangeAsShippedRequestBody,
-): unknown {
-	if (body.start_time) {
-		body.start_time = new Date(body.start_time).toISOString().slice(0, 10);
-	}
-
-	if (body.end_time) {
-		body.end_time = new Date(body.end_time).toISOString().slice(0, 10);
-	}
-
-	return body;
+export function stringifyBody(body: unknown): string {
+	return JSON.stringify(body, function (this: Record<string, unknown>, key, value) {
+		// Date.toJSON() has already run on `value`, so check the original
+		const raw = this[key];
+		return raw instanceof Date ? raw.toISOString().slice(0, 19).replace('T', ' ') : value;
+	});
 }
 
 /**

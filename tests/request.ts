@@ -1,3 +1,4 @@
+import { env } from 'node:process';
 import { test } from 'uvu';
 import * as assert from 'uvu/assert';
 import Bandcamp from '../src/index.ts';
@@ -62,6 +63,45 @@ test('refreshToken sends the refresh_token grant, form-encoded', async () => {
 		'Content-Type': 'application/x-www-form-urlencoded',
 	});
 	assert.is(calls[0][1].body, 'grant_type=refresh_token&client_id=1&client_secret=s&refresh_token=r%2F1');
+});
+
+test('Date is sent in UTC as YYYY-MM-DD HH:MM:SS, regardless of TZ', async () => {
+	const tz = env.TZ;
+	env.TZ = 'America/New_York';
+	const calls = stubFetch(200, {});
+
+	try {
+		await api.getOrders('tok', { band_id: 1, start_time: new Date('2016-01-31T23:00:00Z') });
+	} finally {
+		if (tz === undefined) Reflect.deleteProperty(env, 'TZ');
+		else env.TZ = tz;
+	}
+
+	assert.equal(JSON.parse(String(calls[0][1].body)).start_time, '2016-01-31 23:00:00');
+});
+
+test('every dated endpoint formats Dates, passes strings through and leaves the caller object alone', async () => {
+	const body = { band_id: 1, start_time: new Date('2016-01-31T23:00:00Z'), end_time: '2016-02-01 00:00:00' };
+	const items = [{ id: 1, id_type: 'p', ship_date: new Date('2016-02-29T12:59:59Z') }];
+	const calls = stubFetch(200, {});
+
+	await api.getSalesReport('tok', body);
+	await api.getMerchDetails('tok', body);
+	await api.getOrders('tok', body);
+	// @ts-expect-error MarkDateRangeAsShippedRequestBody fields are wrong, fixed in ticket 07
+	await api.markDateRangeAsShipped('tok', body);
+	await api.updateShipped('tok', items);
+
+	for (const [, init] of calls.slice(0, 4)) {
+		assert.equal(JSON.parse(String(init.body)), {
+			band_id: 1,
+			start_time: '2016-01-31 23:00:00',
+			end_time: '2016-02-01 00:00:00',
+		});
+	}
+	assert.is(JSON.parse(String(calls[4][1].body)).items[0].ship_date, '2016-02-29 12:59:59');
+	assert.instance(body.start_time, Date);
+	assert.instance(items[0].ship_date, Date);
 });
 
 test.run();

@@ -1,5 +1,5 @@
 import type BandcampApi from '../types/index.d.ts';
-import { normalizeDate, normalizeErrors, queryStringify } from './helpers.ts';
+import { normalizeErrors, queryStringify, stringifyBody } from './helpers.ts';
 
 /**
  * TypeScript library for interacting with the Bandcamp API.
@@ -177,7 +177,7 @@ export default class Bandcamp {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-			body: JSON.stringify(body),
+			body: stringifyBody(body),
 		};
 
 		return await this.#post(requestUrl, payload);
@@ -218,7 +218,7 @@ export default class Bandcamp {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-			body: JSON.stringify(normalizeDate(body)),
+			body: stringifyBody(body),
 		};
 
 		return await this.#post(requestUrl, payload);
@@ -292,7 +292,7 @@ export default class Bandcamp {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-			body: JSON.stringify(normalizeDate(body)),
+			body: stringifyBody(body),
 		};
 
 		return await this.#post(requestUrl, payload);
@@ -347,7 +347,7 @@ export default class Bandcamp {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-			body: JSON.stringify({ items }),
+			body: stringifyBody({ items }),
 		};
 
 		return await this.#post(requestUrl, payload);
@@ -391,7 +391,7 @@ export default class Bandcamp {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 			},
-			body: JSON.stringify(normalizeDate(body)),
+			body: stringifyBody(body),
 		};
 
 		return await this.#post(requestUrl, payload);

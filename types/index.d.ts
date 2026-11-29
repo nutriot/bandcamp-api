@@ -39,16 +39,16 @@ declare namespace BandcampApi {
 	type SalesReportRequestBody = {
 		band_id: number;
 		member_band_id?: number;
-		start_time: string;
-		end_time?: string;
+		start_time: Date | string;
+		end_time?: Date | string;
 		format?: string;
 	};
 
 	type GetMerchDetailsRequestBody = {
 		band_id: number;
 		member_band_id?: number;
-		start_time: string;
-		end_time?: string;
+		start_time: Date | string;
+		end_time?: Date | string;
 		package_ids?: number[];
 	};
 
@@ -60,8 +60,8 @@ declare namespace BandcampApi {
 	interface GetOrdersRequestBody {
 		band_id: number;
 		member_band_id?: number;
-		start_time?: string;
-		end_time?: string;
+		start_time?: Date | string;
+		end_time?: Date | string;
 		unshipped_only?: boolean;
 		name?: string;
 		origin_id?: number;
@@ -74,7 +74,7 @@ declare namespace BandcampApi {
 		shipped?: boolean;
 		notification?: boolean;
 		notification_message?: string;
-		ship_date?: string;
+		ship_date?: Date | string;
 		carrier?: string;
 		tracking_code?: string;
 	}
@@ -82,8 +82,8 @@ declare namespace BandcampApi {
 	interface MarkDateRangeAsShippedRequestBody {
 		id: number;
 		member_band_id: number;
-		start_time?: string;
-		end_time: string;
+		start_time?: Date | string;
+		end_time: Date | string;
 		origin_id: number;
 		email_notifications: boolean;
 	}
