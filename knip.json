@@ -1,5 +1,10 @@
 {
-	"ignore": ["src/schema/valibot.ts", "src/schema/zod.ts", "tests/api.ts"],
-	"ignoreBinaries": ["commitlint", "biome", "lefthook"],
+	"ignore": [
+		"src/schema/valibot.ts",
+		"src/schema/zod.ts",
+		"tests/api.ts",
+		"tsdown.config.ts"
+	],
+	"ignoreBinaries": ["commitlint", "biome"],
 	"ignoreDependencies": ["valibot", "zod"]
 }

@@ -1,0 +1,14 @@
+[tools]
+node = "26"
+hk = "latest"
+pkl = "latest"
+
+[env]
+HK_MISE = 1
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+[hooks]
+postinstall = "hk install --mise"
+
+[settings]
+node.corepack = true

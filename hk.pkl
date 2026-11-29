@@ -1,0 +1,33 @@
+amends "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Builtins.pkl"
+
+exclude = List("pnpm-lock.yaml")
+
+local linters = new Mapping<String, Step> {
+  ["biome"] = (Builtins.biome) {
+    check = "biome check --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}"
+    fix = "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {{ files }}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = linters
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "commitlint --edit {{ commit_msg_file }}"
+      }
+    }
+  }
+  ["check"] {
+    steps = linters
+  }
+  ["fix"] {
+    fix = true
+    steps = linters
+  }
+}
