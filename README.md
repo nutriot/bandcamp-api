@@ -40,6 +40,18 @@ const api = new Bandcamp({
 });
 ```
 
+### Options
+
+#### `fetch`
+
+Default: the global `fetch`
+
+Makes every request instead of the global `fetch`, for example to add logging or retries, or to send requests through a proxy:
+
+```ts
+const api = new Bandcamp({ id: '<YOUR_CLIENT_ID>', secret: '<YOUR_CLIENT_SECRET>' }, { fetch: myFetch });
+```
+
 ### Methods
 
 #### `getClientCredentials()`

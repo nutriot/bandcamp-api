@@ -3,6 +3,11 @@ export type Credentials = {
 	secret: string;
 };
 
+export type Options = {
+	/** Makes every request, instead of the global `fetch`. */
+	fetch?: typeof globalThis.fetch;
+};
+
 export type ErrorResponse = {
 	error: true;
 	message: string;

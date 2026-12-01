@@ -8,26 +8,31 @@ export default class Bandcamp {
 	CLIENT_ID: string;
 	CLIENT_SECRET: string;
 	BANDCAMP_BASE_URL = 'https://bandcamp.com';
+	#fetch: typeof globalThis.fetch | undefined;
 
 	/**
 	 * Constructs a new instance of the Bandcamp API class.
 	 * @param {BandcampApi.Credentials} credentials - The credentials object containing the client ID and secret.
+	 * @param {BandcampApi.Options} [options] - (optional) `fetch` to make requests with, instead of the global one
 	 * @throws {Error} If the credentials object does not contain both the client ID and secret.
 	 */
-	constructor(credentials: BandcampApi.Credentials) {
+	constructor(credentials: BandcampApi.Credentials, options: BandcampApi.Options = {}) {
 		if (!credentials?.id || !credentials?.secret) {
 			throw new Error('You need to provide both, your Bandcamp client ID and secret');
 		}
 
 		this.CLIENT_ID = String(credentials.id);
 		this.CLIENT_SECRET = credentials.secret;
+		this.#fetch = options.fetch;
 	}
 
 	async #post<T = Record<string, unknown>>(
 		url: string,
 		{ headers = {}, body }: { headers?: Record<string, string>; body?: string } = {},
 	): Promise<BandcampApi.Result<T>> {
-		const response = await fetch(url, {
+		// Looked up per call, so a global fetch replaced later is used. Called unbound, as `window.fetch` requires.
+		const request = this.#fetch ?? globalThis.fetch;
+		const response = await request(url, {
 			method: 'POST',
 			headers: {
 				Accept: 'application/json',

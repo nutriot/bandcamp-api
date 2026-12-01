@@ -191,4 +191,32 @@ test('id_type only accepts the documented literals', async () => {
 	await api.getOrders('tok', { band_id: 1, format: 'xml' });
 });
 
+/** A `fetch` that records its calls and answers each with `{}`. */
+function recordingFetch() {
+	const calls: [string, RequestInit][] = [];
+
+	const fetch = ((url: string, init: RequestInit) => {
+		calls.push([url, init]);
+
+		return Promise.resolve(new Response('{}', { status: 200 }));
+	}) as typeof globalThis.fetch;
+
+	return { calls, fetch };
+}
+
+test('an injected fetch receives the request', async () => {
+	// Stubbed so a client that ignores the injected fetch can't reach the network
+	stubFetch(200, {});
+
+	const injected = recordingFetch();
+	const client = new Bandcamp({ id: 1, secret: 's' }, { fetch: injected.fetch });
+
+	await client.getMyBands('tok');
+
+	const [url, init] = injected.calls[0] ?? ['', {}];
+
+	assert.is(url, 'https://bandcamp.com/api/account/1/my_bands');
+	assert.is((init.headers as Record<string, string>).Authorization, 'Bearer tok');
+});
+
 test.run();
