@@ -12,17 +12,16 @@ export default class Bandcamp {
 
 	/**
 	 * Constructs a new instance of the Bandcamp API class.
-	 * @param {BandcampApi.Credentials} credentials - The credentials object containing the client ID and secret.
-	 * @param {BandcampApi.Options} [options] - (optional) `fetch` to make requests with, instead of the global one
-	 * @throws {Error} If the credentials object does not contain both the client ID and secret.
+	 * @param {BandcampApi.Options} options - The client ID and secret, plus an optional `fetch` to make requests with instead of the global one.
+	 * @throws {Error} If the options object does not contain both the client ID and secret.
 	 */
-	constructor(credentials: BandcampApi.Credentials, options: BandcampApi.Options = {}) {
-		if (!credentials?.id || !credentials?.secret) {
+	constructor(options: BandcampApi.Options) {
+		if (!options?.id || !options?.secret) {
 			throw new Error('You need to provide both, your Bandcamp client ID and secret');
 		}
 
-		this.CLIENT_ID = String(credentials.id);
-		this.CLIENT_SECRET = credentials.secret;
+		this.CLIENT_ID = String(options.id);
+		this.CLIENT_SECRET = options.secret;
 		this.#fetch = options.fetch;
 	}
 

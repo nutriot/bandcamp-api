@@ -209,7 +209,7 @@ test('an injected fetch receives the request', async () => {
 	stubFetch(200, {});
 
 	const injected = recordingFetch();
-	const client = new Bandcamp({ id: 1, secret: 's' }, { fetch: injected.fetch });
+	const client = new Bandcamp({ id: 1, secret: 's', fetch: injected.fetch });
 
 	await client.getMyBands('tok');
 

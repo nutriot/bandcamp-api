@@ -3,7 +3,7 @@ export type Credentials = {
 	secret: string;
 };
 
-export type Options = {
+export type Options = Credentials & {
 	/** Makes every request, instead of the global `fetch`. */
 	fetch?: typeof globalThis.fetch;
 };
