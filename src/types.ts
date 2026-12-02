@@ -177,7 +177,8 @@ type MerchItem = {
 		| null;
 	origin_quantities: (MerchQuantities & {
 		origin_id: number;
-		option_quantities: (MerchQuantities & { option_id: number })[];
+		/** `null` when the item has no options. */
+		option_quantities: (MerchQuantities & { option_id: number })[] | null;
 	})[];
 };
 
