@@ -48,25 +48,25 @@
     "test": "uvu --require tsm tests"
   },
   "dependencies": {
-    "valibot": "^1.5.0",
+    "valibot": "^1.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@idleberg/configs": "^0.4.6",
     "@types/node": "^26.6.11",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "is-in-ci": "^2.0.0",
     "log-symbols": "^7.0.1",
     "np": "^12.1.1",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.9",
     "tslib": "^2.9.1",
     "tsm": "^2.3.0",
     "typescript": "^5.8.3",
     "unrun": "^0.3.1",
     "uvu": "^0.5.6"
   },
-  "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975"
+  "packageManager": "pnpm@12.28.0"
 }
